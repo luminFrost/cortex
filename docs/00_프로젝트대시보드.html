@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로젝트 대시보드 — Cortex</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+:root{
+  --ink:#12151c; --ink2:#4a5261; --ink3:#7a8494; --line:#e2e6ed; --bg:#ffffff;
+  --soft:#f7f9fc; --accent:#2f5bd7; --accent-soft:#eaf0ff;
+  --ok:#1f7a4d; --ok-soft:#e8f6ef; --warn:#b5651d; --warn-soft:#fdf3e7;
+  --danger:#c0392b; --danger-soft:#fdeeec; --idle:#98a2b3; --idle-soft:#f0f2f5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  line-height:1.7;font-size:14.5px;-webkit-font-smoothing:antialiased}
+.page{max-width:1120px;margin:0 auto;padding:32px 24px 80px}
+
+/* ── 헤더 ── */
+.hero{background:linear-gradient(135deg,#12151c 0%,#243352 100%);color:#fff;border-radius:16px;
+  padding:32px 36px;margin-bottom:20px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;
+  border-radius:50%;background:rgba(255,255,255,.05)}
+.hero-kicker{font-size:11px;letter-spacing:.22em;opacity:.6;font-weight:700;text-transform:uppercase}
+.hero h1{margin:8px 0 6px;font-size:34px;letter-spacing:-.025em;font-weight:800}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);
+  padding:3px 11px;border-radius:20px;font-size:11.5px;font-weight:600;margin-left:8px;vertical-align:middle}
+.hero p{margin:0;opacity:.82;font-size:15px;max-width:640px}
+.hero-meta{display:flex;gap:26px;margin-top:22px;flex-wrap:wrap;font-size:12.5px;opacity:.75}
+.hero-meta b{display:block;font-size:15px;opacity:1;font-weight:700;margin-top:1px}
+
+/* ── 카드 ── */
+.grid{display:grid;gap:16px;margin-bottom:20px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1fr 1fr}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.card h2{margin:0 0 4px;font-size:16.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+.card h2 .n{background:var(--ink);color:#fff;width:21px;height:21px;border-radius:6px;font-size:11px;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.card .sub{color:var(--ink3);font-size:12.5px;margin:0 0 16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.stat .lbl{font-size:11.5px;color:var(--ink3);font-weight:600;letter-spacing:.04em}
+.stat .val{font-size:27px;font-weight:800;letter-spacing:-.03em;margin:2px 0 0;line-height:1.2}
+.stat .note{font-size:11.5px;color:var(--ink3);margin-top:2px}
+.stat.hl{background:var(--accent);border-color:var(--accent);color:#fff}
+.stat.hl .lbl,.stat.hl .note{color:rgba(255,255,255,.75)}
+
+/* ── 진척바 ── */
+.bar{height:7px;border-radius:99px;background:var(--idle-soft);overflow:hidden;margin-top:9px}
+.bar>span{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.stat.hl .bar{background:rgba(255,255,255,.25)}
+.stat.hl .bar>span{background:#fff}
+
+/* ── 배지 ── */
+.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap;
+  border:1px solid transparent}
+.b-done{background:var(--ok-soft);color:var(--ok);border-color:#bde5d1}
+.b-prog{background:var(--accent-soft);color:var(--accent);border-color:#c2d3fb}
+.b-wait{background:var(--idle-soft);color:var(--idle);border-color:#dfe3ea}
+.b-warn{background:var(--warn-soft);color:var(--warn);border-color:#f0d9bb}
+.b-risk{background:var(--danger-soft);color:var(--danger);border-color:#f5cdc7}
+
+/* ── 표 ── */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 10px;border-bottom:2px solid var(--line);font-size:11.5px;
+  color:var(--ink3);font-weight:700;letter-spacing:.04em}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--soft)}
+td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--ink3)}
+a.doclink{color:var(--accent);text-decoration:none;font-weight:600}
+a.doclink:hover{text-decoration:underline}
+
+/* ── 로드맵 ── */
+.phase{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.phase:last-child{border-bottom:none}
+.phase-mark{width:34px;flex:none;text-align:center}
+.phase-mark .dot{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;font-size:11.5px;font-weight:800;border:2px solid var(--idle);color:var(--idle);background:#fff}
+.phase.done .dot{border-color:var(--ok);background:var(--ok);color:#fff}
+.phase.prog .dot{border-color:var(--accent);background:var(--accent);color:#fff}
+.phase-body{flex:1;min-width:0}
+.phase-hd{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.phase-hd b{font-size:14.5px}
+.phase-desc{font-size:12.5px;color:var(--ink2);margin:3px 0 0}
+.phase-fn{font-size:11px;color:var(--ink3);font-family:ui-monospace,Menlo,monospace;margin-top:5px}
+.phase-pct{width:110px;flex:none;text-align:right;font-size:12px;color:var(--ink3);font-weight:700}
+
+/* ── 체크리스트 ── */
+.chk{display:flex;align-items:flex-start;gap:9px;padding:7px 0;font-size:13.5px;border-bottom:1px dashed var(--line)}
+.chk:last-child{border-bottom:none}
+.chk .mk{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--line);flex:none;margin-top:3px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;background:#fff}
+.chk.on .mk{background:var(--ok);border-color:var(--ok)}
+.chk.on span{color:var(--ink3);text-decoration:line-through}
+.chk .ph{margin-left:auto;font-size:10.5px;color:var(--ink3);flex:none}
+
+/* ── 기타 ── */
+.fig{border:1px solid var(--line);border-radius:12px;padding:20px;background:#fff;overflow-x:auto;margin-top:6px}
+.mermaid{display:flex;justify-content:center}
+.note{background:var(--soft);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+  padding:12px 16px;font-size:13px;margin-top:14px;color:var(--ink2)}
+.note b{color:var(--ink);display:block;margin-bottom:2px;font-size:13px}
+.next{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.next:last-child{border-bottom:none}
+.next .num{width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent);
+  font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.foot{text-align:center;color:var(--ink3);font-size:12px;margin-top:32px}
+@media (max-width:900px){.g4,.g3,.g2{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.g4,.g3,.g2{grid-template-columns:1fr}.hero h1{font-size:26px}}
+@media print{body{background:#fff}.card,.stat{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="page" id="app"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   PROJECT — 이 객체 하나만 고치면 대시보드 전체가 갱신된다.
+   진행상황이 바뀔 때마다 여기만 수정할 것.
+   ══════════════════════════════════════════════════════════════ */
+const PROJECT = {
+  name: "Cortex",
+  tagline: "검색해서 찾은 걸 다시 검색하지 않게 만드는 개인 CS 학습 플랫폼",
+  stage: "Phase 1 완료 · Phase 2 대기",
+  owner: "SOO",
+  started: "2026-08-06",
+  updated: "2026-08-11",
+  stack: "Java 21 · Spring Boot 4.1 · Thymeleaf · H2",
+  capacity: "주 10시간 · 마감 없음",
+  repo: "/Users/shpark/project/cortex",
+
+  purpose: [
+    "CS 지식을 검색으로 찾고 끝내는 대신, 구조화해 축적하고 망각 전에 다시 꺼내 쓴다.",
+    "동시에 검색엔진·간격반복·그래프 알고리즘을 직접 구현하며 CS를 학습한다."
+  ],
+
+  phases: [
+    { id:"P0", name:"기획 · 설계",     desc:"제품 정의, 아키텍처 확정, 산출물 6종 작성",           fn:"—",                              hours:"—",   eta:"08/06 ~ 08/16", status:"done", pct:100 },
+    { id:"P1", name:"기반 구축",       desc:"Gradle·Spring Boot 셋업, 개념 CRUD, 목록·상세·편집 화면", fn:"F2.1 F2.2",                  hours:"36h", eta:"08/11 완료 · 테스트 16건 통과", status:"done", pct:100 },
+    { id:"P2", name:"캡처 확보",       desc:"학습 인박스, 메타 자동수집, 개념 승격",               fn:"F1.1 F1.2 F1.3 F2.3",            hours:"32h", eta:"W5~W8 · 09/14 ~ 10/11",  status:"todo", pct:0 },
+    { id:"P3", name:"검색 완성 ★",     desc:"토크나이저, 역색인, BM25 — 1차 릴리스 지점",          fn:"F3.1 F3.2",                      hours:"57h", eta:"W9~W14 · 10/12 ~ 11/22", status:"todo", pct:0 },
+    { id:"P4", name:"학습 루프",       desc:"오늘의 학습, 퀴즈, SM-2 복습, 일일 배치",             fn:"F4.1 F4.2 F5.1 F5.2 F5.3",       hours:"42h", eta:"W15~W19 · 11/23 ~ 12/27",status:"todo", pct:0 },
+    { id:"P5", name:"지식 그래프 ★",   desc:"개념 관계, 위상정렬 학습경로, 그래프 시각화",         fn:"F2.4 F3.3 F3.4",                 hours:"36h", eta:"W20~W23 · 12/28 ~ 01/24",status:"todo", pct:0 },
+    { id:"P6", name:"확장",            desc:"실습 샌드박스, AI 생성, 자동수집, 대시보드",          fn:"F4.3 F4.4 F5.4 F6.1 F6.2 F6.3",  hours:"가변", eta:"W24~ · 실사용 후 범위 확정", status:"todo", pct:0 }
+  ],
+
+  milestone: { label:"1차 릴리스 — 검색되는 개인 위키", at:"W14 · 2026-11-22 예상" },
+
+  docs: [
+    { id:"DOC-00-HUB", name:"프로젝트 대시보드", ver:"v1.0", status:"최신",     updated:"08-06", file:"00_프로젝트대시보드.html" },
+    { id:"DOC-01-SD",  name:"시스템 설계서",     ver:"v1.0", status:"수정필요", updated:"08-06", file:"01_시스템설계서.html" },
+    { id:"DOC-02-FS",  name:"기능 명세서",       ver:"v1.0", status:"검토요청", updated:"08-06", file:"02_기능명세서.html" },
+    { id:"DOC-03-UI",  name:"화면 설계서",       ver:"v1.0", status:"검토요청", updated:"08-06", file:"03_화면설계서.html" },
+    { id:"DOC-04-PLAN",name:"개발 일정 계획서",  ver:"v1.0", status:"수정필요", updated:"08-11", file:"04_개발일정계획서.html" },
+    { id:"DOC-05-FEAT",name:"피처 개발 명세 (Phase 1)", ver:"v1.0", status:"수정필요", updated:"08-11", file:"05_피처개발명세_Phase1.html" },
+    { id:"DOC-06-QA",  name:"테스트 계획서",     ver:"—",    status:"예정",     updated:"—",     file:null }
+  ],
+
+  tasks: [
+    { t:"제품 컨셉 및 범위 확정",           done:true,  ph:"P0" },
+    { t:"기술 스택 선정",                   done:true,  ph:"P0" },
+    { t:"시스템 아키텍처 설계",             done:true,  ph:"P0" },
+    { t:"데이터 모델 (ERD) 설계",           done:true,  ph:"P0" },
+    { t:"기능 목록 및 우선순위 정의",       done:true,  ph:"P0" },
+    { t:"화면 설계 및 와이어프레임",        done:true,  ph:"P0" },
+    { t:"개발 일정 계획 수립",              done:true,  ph:"P0" },
+    { t:"Phase 1 피처 개발 명세 작성",      done:true,  ph:"P0" },
+    { t:"FEAT-01 프로젝트 기반 셋업",       done:true,  ph:"P1" },
+    { t:"FEAT-02 개념 CRUD 서비스·API",     done:true,  ph:"P1" },
+    { t:"FEAT-03 공통 레이아웃 · 라우팅",   done:true,  ph:"P1" },
+    { t:"FEAT-04 개념 목록 화면",           done:true,  ph:"P1" },
+    { t:"FEAT-05 개념 상세 화면",           done:true,  ph:"P1" },
+    { t:"FEAT-06 개념 편집 화면",           done:true,  ph:"P1" },
+    { t:"Phase 1 테스트 및 정리",           done:true,  ph:"P1" },
+    { t:"설계 문서 스택 변경 반영",         done:false, ph:"P1" },
+    { t:"인박스 등록 API 및 화면",          done:false, ph:"P2" },
+    { t:"URL 메타데이터 자동 수집",         done:false, ph:"P2" },
+    { t:"인박스 → 개념 승격 워크플로우",    done:false, ph:"P2" },
+    { t:"토크나이저 구현 (한글·영문)",      done:false, ph:"P3" },
+    { t:"역색인 자료구조 구현",             done:false, ph:"P3" },
+    { t:"BM25 랭킹 알고리즘 구현",          done:false, ph:"P3" },
+    { t:"검색 API 및 결과 화면",            done:false, ph:"P3" },
+    { t:"색인 증분 갱신·스냅샷",            done:false, ph:"P3" },
+    { t:"퀴즈 출제·채점 구현",              done:false, ph:"P4" },
+    { t:"SM-2 복습 알고리즘 구현",          done:false, ph:"P4" },
+    { t:"오늘의 학습 카드 · 일일 배치",     done:false, ph:"P4" },
+    { t:"개념 관계 등록 및 순환 검사",      done:false, ph:"P5" },
+    { t:"위상정렬 학습경로 계산",           done:false, ph:"P5" },
+    { t:"학습 지도 그래프 화면",            done:false, ph:"P5" },
+    { t:"AI 초안 생성 연동",                done:false, ph:"P6" },
+    { t:"자료 자동 수집 (RSS·YouTube)",     done:false, ph:"P6" },
+    { t:"실습 코드 실행 샌드박스",          done:false, ph:"P6" },
+    { t:"대시보드 · 통계 화면",             done:false, ph:"P6" }
+  ],
+
+  decisions: [
+    { id:"AD-01", t:"백엔드는 Java 21 + Spring Boot (v2 개정)", why:"당초 Python+FastAPI였으나, 이미 Spring Boot 실무 경험이 있고 인텔리제이 중심으로 작업해 익숙한 패턴 재사용이 더 빠르다고 판단. Python은 학습 콘텐츠 주제로 다룬다" },
+    { id:"AD-10", t:"화면은 Thymeleaf 서버 렌더링", why:"프로젝트 하나로 끝나 빌드·배포·개발서버가 단순. 그래프 시각화는 Phase 5에서 JS 라이브러리로 해결" },
+    { id:"AD-11", t:"H2 파일 모드 사용", why:"SQLite는 Spring 공식 dialect가 없어 통합 비용 발생. H2 파일 모드로 영속성 확보하고 필요 시 PostgreSQL 전환" },
+    { id:"AD-02", t:"SQLite FTS5 사용 금지", why:"쓰면 검색이 수십 줄로 끝나 학습 목적이 사라짐. 역색인부터 직접 구현" },
+    { id:"AD-03", t:"AI 생성물은 draft로만 진입", why:"검수 없이 반복 학습되면 오정보가 각인됨. 읽고 고치는 행위 자체가 학습" },
+    { id:"AD-04", t:"1차 릴리스를 Phase 3로 확정", why:"담고·정리하고·찾을 수 있으면 완결된 제품. 범위 과다로 인한 중도 포기 방지" },
+    { id:"AD-05", t:"역색인을 DB 밖 별도 계층으로 분리", why:"색인 생명주기를 직접 관리해야 검색 엔진 학습이 성립" },
+    { id:"AD-06", t:"주 메뉴를 5개로 제한", why:"메뉴가 많아지면 '무엇부터 할지' 고민이 재발. 이 제품은 그 고민을 없애는 게 목적" },
+    { id:"AD-07", t:"문서는 한 단계 앞서서만 작성", why:"Phase 1 실측 속도를 모른 채 잡은 뒤쪽 일정은 거의 틀림. 확정되지 않은 것을 미리 만들지 않는다" },
+    { id:"AD-08", t:"API·DB 명세를 피처 문서에 통합", why:"혼자 개발할 때 문서 3개를 오가는 비용이 큼. 피처 하나에 화면·API·DB·순서를 묶어 그 문서만 보고 구현" },
+    { id:"AD-09", t:"빨리 끝나도 일정을 당기지 않음", why:"마감 없는 프로젝트에서 속도를 올려 얻는 이득이 없음. 여유분은 테스트·리팩터링·학습에 배정" }
+  ],
+
+  risks: [
+    { id:"R-02", t:"범위 과다로 완주 실패",              lv:"높음", act:"Phase 3를 1차 릴리스로 고정, 이후 실사용 기반 재조정" },
+    { id:"R-01", t:"한글 토크나이징 정확도 부족",        lv:"높음", act:"N-gram 보조 색인 병행, 형태소 분석기는 개선 과제로 분리" },
+    { id:"R-03", t:"AI 생성 콘텐츠 품질 저하",           lv:"중간", act:"draft 격리 + 검수 전 복습 진입 차단 (AD-03)" },
+    { id:"R-05", t:"실습 코드 실행이 시스템에 영향",     lv:"중간", act:"컨테이너 격리, Phase 6로 연기" },
+    { id:"R-06", t:"인박스 적체로 기능 무력화",          lv:"중간", act:"7일 경과 항목 리마인드, 적체 수를 지표로 노출" },
+    { id:"SR-01", t:"P3 알고리즘 구간이 추정의 1.5배 초과", lv:"높음", act:"영문 전용 검색으로 먼저 완성해 릴리스, 한글 처리는 P3.5로 분리" },
+    { id:"SR-02", t:"바쁜 시기로 수 주간 진행 정지",     lv:"중간", act:"재개 비용 최소화 — 작업 종료 시 '다음에 할 일' 한 줄을 아래 next에 남긴다" },
+    { id:"R-04", t:"메모리 색인 규모 한계",              lv:"낮음", act:"1만 문서까지 문제 없음. 초과 시 세그먼트 구조 전환" }
+  ],
+
+  next: [
+    { t:"설계 문서 스택 변경 반영",    d:"DOC-01 기술스택·아키텍처·데이터모델, DOC-04 공수 재산정, DOC-05 Spring Boot 기준 재작성" },
+    { t:"실제로 개념 몇 개 작성해보기", d:"화면을 써보며 불편한 점 수집. Phase 2 범위 조정의 근거가 됨" },
+    { t:"Phase 2 피처 명세 작성 후 착수", d:"학습 인박스 — 등록·메타 자동수집·개념 승격" }
+  ]
+};
+
+/* ══════════════════ 렌더링 ══════════════════ */
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const P = PROJECT;
+
+const doneT = P.tasks.filter(t=>t.done).length;
+const pctAll = Math.round(P.tasks.reduce((a,t)=>a+(t.done?1:0),0)/P.tasks.length*100);
+const curPhase = P.phases.find(p=>p.status==='prog') || P.phases.find(p=>p.status==='todo') || P.phases[0];
+const donePhase = P.phases.filter(p=>p.status==='done').length;
+const openRisk = P.risks.filter(r=>r.lv==='높음').length;
+const liveDocs = P.docs.filter(d=>d.file).length;
+
+const badge = s => ({
+  '최신':'b-done','검토요청':'b-prog','예정':'b-wait','수정필요':'b-warn',
+  'done':'b-done','prog':'b-prog','todo':'b-wait',
+  '높음':'b-risk','중간':'b-warn','낮음':'b-wait'
+}[s] || 'b-wait');
+
+const phaseLabel = s => ({done:'완료',prog:'진행중',todo:'대기'}[s]);
+
+document.getElementById('app').innerHTML = `
+
+<div class="hero">
+  <div class="hero-kicker">Project Dashboard · DOC-00-HUB</div>
+  <h1>${esc(P.name)}<span class="tag">${esc(P.stage)}</span></h1>
+  <p>${esc(P.tagline)}</p>
+  <div class="hero-meta">
+    <div>담당<b>${esc(P.owner)}</b></div>
+    <div>착수<b>${esc(P.started)}</b></div>
+    <div>최종 갱신<b>${esc(P.updated)}</b></div>
+    <div>가용<b>${esc(P.capacity)}</b></div>
+    <div>스택<b>${esc(P.stack)}</b></div>
+  </div>
+</div>
+
+<div class="grid g4">
+  <div class="stat hl">
+    <div class="lbl">전체 진척률</div>
+    <div class="val">${pctAll}%</div>
+    <div class="bar"><span style="width:${pctAll}%"></span></div>
+    <div class="note">${doneT} / ${P.tasks.length} 작업 완료</div>
+  </div>
+  <div class="stat">
+    <div class="lbl">현재 단계</div>
+    <div class="val" style="font-size:20px">${esc(curPhase.id)} · ${esc(curPhase.name)}</div>
+    <div class="note">전체 ${P.phases.length}단계 중 ${donePhase}단계 완료</div>
+  </div>
+  <div class="stat">
+    <div class="lbl">다음 마일스톤</div>
+    <div class="val" style="font-size:16px;line-height:1.35">${esc(P.milestone.label)}</div>
+    <div class="note">${esc(P.milestone.at)}</div>
+  </div>
+  <div class="stat">
+    <div class="lbl">산출물 · 리스크</div>
+    <div class="val">${liveDocs}<span style="font-size:15px;color:var(--ink3);font-weight:600"> / ${P.docs.length} 문서</span></div>
+    <div class="note">높은 리스크 ${openRisk}건 관리 중</div>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2><span class="n">1</span>프로젝트 방향</h2>
+    <p class="sub">왜 만드는가</p>
+    ${P.purpose.map(x=>`<p style="margin:0 0 10px;font-size:13.5px;color:var(--ink2)">${esc(x)}</p>`).join('')}
+    <div class="note"><b>핵심 루프</b>캡처(놓치지 않기) → 학습(익히기) → 정착(안 잊기). 이 세 순환이 제품의 뼈대다.</div>
+  </div>
+  <div class="card">
+    <h2><span class="n">2</span>아키텍처 한눈에</h2>
+    <p class="sub">3계층 + 4개 도메인 엔진</p>
+    <div class="fig">
+      <pre class="mermaid">
+flowchart TB
+    UI["React + TypeScript"]
+    API["FastAPI · REST"]
+    E1["검색<br/>BM25"]
+    E2["복습<br/>SM-2"]
+    E3["그래프<br/>위상정렬"]
+    E4["콘텐츠<br/>수집·생성"]
+    DB[("SQLite")]
+    IDX[("역색인")]
+    UI --> API --> E1 & E2 & E3 & E4
+    E1 <--> IDX
+    E2 & E3 & E4 --> DB
+    E1 --> DB
+      </pre>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+  <h2><span class="n">3</span>로드맵 · 진행 방향</h2>
+  <p class="sub">★ 표시는 CS 학습이 집중되는 핵심 구간</p>
+  ${P.phases.map(p=>`
+    <div class="phase ${p.status}">
+      <div class="phase-mark"><span class="dot">${p.status==='done'?'✓':p.id.replace('P','')}</span></div>
+      <div class="phase-body">
+        <div class="phase-hd">
+          <b>${esc(p.name)}</b>
+          <span class="badge ${badge(p.status)}">${phaseLabel(p.status)}</span>
+        </div>
+        <p class="phase-desc">${esc(p.desc)}</p>
+        <div class="phase-fn">${esc(p.eta)} &nbsp;·&nbsp; ${esc(p.hours)} &nbsp;·&nbsp; ${esc(p.fn)}</div>
+      </div>
+      <div class="phase-pct">
+        ${p.pct}%
+        <div class="bar" style="width:100px;margin-left:auto"><span style="width:${p.pct}%;background:${p.status==='done'?'var(--ok)':'var(--accent)'}"></span></div>
+      </div>
+    </div>`).join('')}
+  <div class="note"><b>1차 릴리스를 Phase 3에 두는 이유</b>담고·정리하고·찾을 수 있으면 그 자체로 완결된 제품이다. 여기서 멈춰 몇 주 써본 뒤 아쉬웠던 것을 기준으로 이후를 재조정한다.</div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2><span class="n">4</span>진행 상황</h2>
+    <p class="sub">작업 단위 체크리스트 · ${doneT}/${P.tasks.length} 완료</p>
+    ${P.tasks.map(t=>`
+      <div class="chk ${t.done?'on':''}">
+        <span class="mk">${t.done?'✓':''}</span>
+        <span>${esc(t.t)}</span>
+        <span class="ph">${esc(t.ph)}</span>
+      </div>`).join('')}
+  </div>
+
+  <div class="card">
+    <h2><span class="n">5</span>산출물 관리대장</h2>
+    <p class="sub">문서 버전 및 상태 추적</p>
+    <table>
+      <thead><tr><th style="width:96px">문서 ID</th><th>문서명</th><th style="width:46px">버전</th><th style="width:72px">상태</th><th style="width:48px">갱신</th></tr></thead>
+      <tbody>
+      ${P.docs.map(d=>`
+        <tr>
+          <td class="mono">${esc(d.id)}</td>
+          <td>${d.file?`<a class="doclink" href="${esc(d.file)}">${esc(d.name)}</a>`:esc(d.name)}</td>
+          <td class="mono">${esc(d.ver)}</td>
+          <td><span class="badge ${badge(d.status)}">${esc(d.status)}</span></td>
+          <td class="mono">${esc(d.updated)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    <div class="note"><b>문서 링크</b>같은 폴더에 있을 때 문서명 클릭으로 바로 열린다.</div>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2><span class="n">6</span>의사결정 기록</h2>
+    <p class="sub">되돌아볼 때 근거가 되는 결정들</p>
+    <table>
+      <thead><tr><th style="width:58px">ID</th><th>결정</th></tr></thead>
+      <tbody>
+      ${P.decisions.map(d=>`
+        <tr>
+          <td class="mono">${esc(d.id)}</td>
+          <td><b style="font-size:13px">${esc(d.t)}</b>
+            <div style="font-size:12px;color:var(--ink3);margin-top:2px">${esc(d.why)}</div></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">7</span>리스크 현황</h2>
+    <p class="sub">영향도순 정렬</p>
+    <table>
+      <thead><tr><th style="width:50px">ID</th><th>리스크</th><th style="width:46px">영향</th></tr></thead>
+      <tbody>
+      ${P.risks.map(r=>`
+        <tr>
+          <td class="mono">${esc(r.id)}</td>
+          <td><b style="font-size:13px">${esc(r.t)}</b>
+            <div style="font-size:12px;color:var(--ink3);margin-top:2px">${esc(r.act)}</div></td>
+          <td><span class="badge ${badge(r.lv)}">${esc(r.lv)}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="n">8</span>다음 액션</h2>
+  <p class="sub">지금 바로 착수할 순서</p>
+  ${P.next.map((n,i)=>`
+    <div class="next">
+      <span class="num">${i+1}</span>
+      <div><b>${esc(n.t)}</b>
+        <div style="font-size:12.5px;color:var(--ink3)">${esc(n.d)}</div></div>
+    </div>`).join('')}
+</div>
+
+<div class="foot">
+  ${esc(P.name)} · DOC-00-HUB v1.0 · 최종 갱신 ${esc(P.updated)}<br>
+  <span style="font-size:11px">진행상황이 바뀌면 이 파일 상단의 <code>PROJECT</code> 객체만 수정하면 전체가 자동 갱신된다.</span>
+</div>
+`;
+
+mermaid.initialize({
+  startOnLoad:true, theme:'base',
+  themeVariables:{
+    primaryColor:'#eaf0ff', primaryTextColor:'#12151c', primaryBorderColor:'#2f5bd7',
+    lineColor:'#8892a4', secondaryColor:'#f7f9fc', tertiaryColor:'#ffffff',
+    fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Apple SD Gothic Neo,Noto Sans KR,sans-serif',
+    fontSize:'12px'
+  },
+  flowchart:{curve:'basis',padding:10}
+});
+</script>
+</body>
+</html>

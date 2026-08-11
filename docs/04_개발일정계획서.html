@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개발 일정 계획서 — CS 학습 플랫폼</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+:root{
+  --ink:#1a1d24; --ink2:#4a5261; --line:#dfe3ea; --bg:#ffffff;
+  --soft:#f6f8fb; --accent:#2f5bd7; --accent-soft:#eaf0ff;
+  --warn:#b5651d; --warn-soft:#fdf3e7; --ok:#1f7a4d; --ok-soft:#e9f6ef;
+  --danger:#c0392b; --danger-soft:#fdeeec;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  line-height:1.75;font-size:15px}
+.wrap{max-width:1000px;margin:0 auto;padding:48px 32px 96px}
+.doc-head{border-bottom:3px solid var(--ink);padding-bottom:20px;margin-bottom:8px}
+.doc-kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase}
+h1{font-size:32px;margin:8px 0 4px;letter-spacing:-.02em}
+.doc-sub{color:var(--ink2);font-size:15px;margin:0}
+table.meta{width:100%;border-collapse:collapse;margin:24px 0 48px;font-size:13.5px}
+table.meta td{border:1px solid var(--line);padding:9px 14px}
+table.meta td:nth-child(odd){background:var(--soft);font-weight:600;width:110px;color:var(--ink2)}
+h2{font-size:22px;margin:56px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--line);letter-spacing:-.01em}
+h3{font-size:17px;margin:34px 0 12px}
+h4{font-size:15px;margin:22px 0 8px;color:var(--ink2)}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:22px}
+li{margin:5px 0}
+table.data{width:100%;border-collapse:collapse;margin:18px 0;font-size:13px}
+table.data th{background:var(--ink);color:#fff;padding:10px 12px;text-align:left;font-weight:600}
+table.data td{border:1px solid var(--line);padding:9px 12px;vertical-align:top}
+table.data tr:nth-child(even) td{background:var(--soft)}
+table.data td.num{text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+code{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12.5px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:#171a21;color:#e6e9ef;padding:18px 20px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;border:none;color:inherit;padding:0}
+.fig{border:1px solid var(--line);border-radius:10px;padding:24px;margin:22px 0;background:#fff;overflow-x:auto}
+.fig-cap{font-size:12.5px;color:var(--ink2);margin-top:14px;text-align:center;font-weight:600}
+.mermaid{display:flex;justify-content:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;margin:20px 0;
+  border-radius:0 8px 8px 0;font-size:14px}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.callout b{display:block;margin-bottom:4px}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:20px 26px}
+.toc ol{margin:6px 0;padding-left:20px;font-size:14px;columns:2;column-gap:40px}
+.toc a{color:var(--ink2);text-decoration:none}
+.toc a:hover{color:var(--accent);text-decoration:underline}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;
+  background:var(--accent-soft);color:var(--accent)}
+.tag.core{background:#ffe9e9;color:#c0392b}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+.kpi div{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.kpi .l{font-size:11.5px;color:var(--ink2);font-weight:600}
+.kpi .v{font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:2px}
+.kpi .n{font-size:11.5px;color:#7a8494}
+@media (max-width:720px){.kpi{grid-template-columns:1fr 1fr}}
+@media print{.wrap{padding:0}h2{page-break-after:avoid}.fig{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="doc-head">
+  <div class="doc-kicker">Document 04 · Development Schedule</div>
+  <h1>개발 일정 계획서</h1>
+  <p class="doc-sub">개인용 CS 학습 플랫폼 (가칭 <b>Cortex</b>)</p>
+</div>
+
+<table class="meta">
+  <tr><td>문서 ID</td><td>DOC-04-PLAN</td><td>버전</td><td>v1.0</td></tr>
+  <tr><td>작성일</td><td>2026-08-11</td><td>상태</td><td>초안 검토 요청</td></tr>
+  <tr><td>작성자</td><td>SOO</td><td>분류</td><td>일정 계획 산출물</td></tr>
+  <tr><td>관련 문서</td><td colspan="3">DOC-00-HUB 대시보드 · DOC-02-FS 기능명세서 · DOC-05-FEAT 피처 개발 명세</td></tr>
+</table>
+
+<div class="toc">
+  <b>목차</b>
+  <ol>
+    <li><a href="#s1">계획 전제</a></li>
+    <li><a href="#s2">전체 일정 요약</a></li>
+    <li><a href="#s3">공수 산정 근거</a></li>
+    <li><a href="#s4">마일스톤 일정</a></li>
+    <li><a href="#s5">Phase 1 상세 WBS</a></li>
+    <li><a href="#s6">속도 보정 방식</a></li>
+    <li><a href="#s7">완주 전략</a></li>
+    <li><a href="#s8">일정 리스크</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════ 1 ═══════════ -->
+<h2 id="s1">1. 계획 전제</h2>
+
+<table class="data">
+  <tr><th style="width:150px">항목</th><th style="width:160px">값</th><th>영향</th></tr>
+  <tr><td>주당 가용 시간</td><td><b>10시간</b></td><td>모든 기간 산정의 기준. 평일 1시간 + 주말 반나절 가정</td></tr>
+  <tr><td>마감일</td><td><b>없음 (학습 목적)</b></td><td>일정은 <b>목표가 아니라 예측</b>. 지연 자체는 실패가 아님</td></tr>
+  <tr><td>문서 작성 범위</td><td><b>한 단계 앞서서만</b></td><td>Phase 1 피처 명세만 선작성. 이후는 직전 단계 완료 후 작성</td></tr>
+  <tr><td>인원</td><td>1명</td><td>병렬 작업 불가. 모든 작업은 직렬로 배치</td></tr>
+  <tr><td>개발 착수 예정</td><td>2026-08-17 (월)</td><td>W1 시작 기준일</td></tr>
+</table>
+
+<div class="callout warn">
+  <b>이 문서의 일정은 "약속"이 아니라 "가설"이다</b>
+  마감이 없는 학습 프로젝트에서 일정표의 목적은 압박이 아니라 <b>규모 감각</b>이다.
+  "이 기능이 대략 몇 주짜리인가"를 알아야 범위를 조절할 수 있다.
+  실제와 어긋나면 일정을 지키려 애쓰는 대신 <b>일정을 고친다</b> (6장 참조).
+</div>
+
+<!-- ═══════════ 2 ═══════════ -->
+<h2 id="s2">2. 전체 일정 요약</h2>
+
+<div class="kpi">
+  <div><div class="l">총 예상 공수</div><div class="v">203h</div><div class="n">Phase 1~5 합계</div></div>
+  <div><div class="l">총 예상 기간</div><div class="v">23주</div><div class="n">약 5.5개월</div></div>
+  <div><div class="l">1차 릴리스</div><div class="v">W14</div><div class="n">2026-11-22 · 검색 완성</div></div>
+  <div><div class="l">2차 릴리스</div><div class="v">W23</div><div class="n">2027-01-24 · 학습 시스템</div></div>
+</div>
+
+<table class="data">
+  <tr>
+    <th style="width:52px">Phase</th><th style="width:130px">단계</th>
+    <th style="width:62px">공수</th><th style="width:52px">기간</th><th style="width:82px">주차</th>
+    <th style="width:150px">예상 기간</th><th>산출</th>
+  </tr>
+  <tr><td>P1</td><td>기반 구축</td><td class="num">36h</td><td class="num">4주</td><td class="num">W1~W4</td>
+      <td>08/17 ~ 09/13</td><td>개념을 쓰고 볼 수 있다</td></tr>
+  <tr><td>P2</td><td>캡처 확보</td><td class="num">32h</td><td class="num">4주</td><td class="num">W5~W8</td>
+      <td>09/14 ~ 10/11</td><td>인박스에 담고 개념으로 승격된다</td></tr>
+  <tr><td><b>P3</b></td><td><b>검색 완성</b> <span class="tag core">CORE</span></td><td class="num"><b>57h</b></td><td class="num"><b>6주</b></td><td class="num">W9~W14</td>
+      <td>10/12 ~ 11/22</td><td><b>1차 릴리스 — 검색되는 개인 위키</b></td></tr>
+  <tr><td>P4</td><td>학습 루프</td><td class="num">42h</td><td class="num">5주</td><td class="num">W15~W19</td>
+      <td>11/23 ~ 12/27</td><td>매일 학습 카드와 복습이 돈다</td></tr>
+  <tr><td><b>P5</b></td><td><b>지식 그래프</b> <span class="tag core">CORE</span></td><td class="num"><b>36h</b></td><td class="num"><b>4주</b></td><td class="num">W20~W23</td>
+      <td>12/28 ~ 01/24</td><td><b>2차 릴리스 — 학습 시스템 완성</b></td></tr>
+  <tr><td>P6</td><td>확장</td><td class="num">가변</td><td class="num">—</td><td class="num">W24~</td>
+      <td>01/25 ~</td><td>실사용에서 필요했던 것만 선별</td></tr>
+</table>
+
+<div class="callout">
+  <b>Phase 6에 일정을 잡지 않은 이유</b>
+  실습 샌드박스·AI 생성·자동 수집은 <b>지금 정하면 거의 확실히 틀린다.</b>
+  Phase 3~5를 실제로 쓰면서 무엇이 아쉬웠는지 나온 다음에 범위를 정하는 편이 정확하다.
+</div>
+
+<!-- ═══════════ 3 ═══════════ -->
+<h2 id="s3">3. 공수 산정 근거</h2>
+
+<h3>3.1 산정 방식</h3>
+<p>기능별로 <b>구현 시간 + 학습 시간</b>을 함께 잡았다. 이 프로젝트는 모르는 것을 만들면서 배우는 구조이므로,
+알고리즘을 직접 구현하는 구간은 순수 코딩 시간보다 오래 걸린다.</p>
+
+<table class="data">
+  <tr><th style="width:130px">작업 성격</th><th style="width:110px">학습 가중치</th><th>근거</th></tr>
+  <tr><td>익숙한 CRUD·화면</td><td>×1.0</td><td>이미 해본 유형. 검색하며 바로 작성 가능</td></tr>
+  <tr><td>처음 쓰는 라이브러리</td><td>×1.3</td><td>문서 읽기·삽질 시간 포함 (TanStack Query, React Flow 등)</td></tr>
+  <tr><td>알고리즘 직접 구현</td><td>×1.8</td><td>개념 이해 → 구현 → 검증 → 재작성 사이클 발생</td></tr>
+</table>
+
+<h3>3.2 Phase별 내역</h3>
+<table class="data">
+  <tr><th style="width:52px">Phase</th><th>주요 작업</th><th style="width:60px">기본</th><th style="width:52px">가중</th><th style="width:62px">산정</th></tr>
+  <tr><td rowspan="4">P1</td><td>리포 스캐폴딩 · 개발환경</td><td class="num">4h</td><td class="num">×1.0</td><td class="num">4h</td></tr>
+  <tr><td>DB 스키마 · 마이그레이션</td><td class="num">3h</td><td class="num">×1.0</td><td class="num">3h</td></tr>
+  <tr><td>개념 CRUD API</td><td class="num">6h</td><td class="num">×1.0</td><td class="num">6h</td></tr>
+  <tr><td>레이아웃 · 목록 · 상세 · 편집 화면</td><td class="num">18h</td><td class="num">×1.3</td><td class="num">23h</td></tr>
+
+  <tr><td rowspan="3">P2</td><td>인박스 등록 API · 화면</td><td class="num">8h</td><td class="num">×1.0</td><td class="num">8h</td></tr>
+  <tr><td>URL 메타 수집 (비동기 처리)</td><td class="num">8h</td><td class="num">×1.3</td><td class="num">10h</td></tr>
+  <tr><td>승격 워크플로우 · 자료 연결</td><td class="num">13h</td><td class="num">×1.0</td><td class="num">14h</td></tr>
+
+  <tr><td rowspan="4">P3</td><td>토크나이저 (한글 처리 포함)</td><td class="num">7h</td><td class="num">×1.8</td><td class="num">13h</td></tr>
+  <tr><td>역색인 자료구조</td><td class="num">6h</td><td class="num">×1.8</td><td class="num">11h</td></tr>
+  <tr><td>TF-IDF → BM25 랭킹</td><td class="num">7h</td><td class="num">×1.8</td><td class="num">13h</td></tr>
+  <tr><td>검색 API · 화면 · 색인 갱신 · 성능측정</td><td class="num">18h</td><td class="num">×1.1</td><td class="num">20h</td></tr>
+
+  <tr><td rowspan="3">P4</td><td>퀴즈 모델 · 출제 · 채점</td><td class="num">12h</td><td class="num">×1.0</td><td class="num">12h</td></tr>
+  <tr><td>SM-2 알고리즘</td><td class="num">6h</td><td class="num">×1.8</td><td class="num">11h</td></tr>
+  <tr><td>오늘의 학습 · 일일 배치 · 오답노트</td><td class="num">16h</td><td class="num">×1.2</td><td class="num">19h</td></tr>
+
+  <tr><td rowspan="3">P5</td><td>관계 등록 · 순환 검사</td><td class="num">8h</td><td class="num">×1.0</td><td class="num">8h</td></tr>
+  <tr><td>위상정렬 학습경로</td><td class="num">5h</td><td class="num">×1.8</td><td class="num">9h</td></tr>
+  <tr><td>그래프 시각화 (React Flow)</td><td class="num">15h</td><td class="num">×1.3</td><td class="num">19h</td></tr>
+</table>
+
+<div class="callout ok">
+  <b>가중치 ×1.8 구간이 이 프로젝트의 핵심</b>
+  토크나이저·역색인·BM25·SM-2·위상정렬 — 합쳐서 <b>57시간</b>이 알고리즘 직접 구현에 배정돼 있다.
+  전체의 약 28%다. 이 시간이 곧 CS 학습 시간이므로, <b>여기가 길어지는 건 지연이 아니라 목적 달성</b>이다.
+</div>
+
+<!-- ═══════════ 4 ═══════════ -->
+<h2 id="s4">4. 마일스톤 일정</h2>
+
+<div class="fig">
+<pre class="mermaid">
+gantt
+    title 전체 개발 일정 · 주 10시간 기준
+    dateFormat YYYY-MM-DD
+    axisFormat %m/%d
+
+    section 설계
+    설계 산출물 작성           :done, d0, 2026-08-06, 2026-08-16
+
+    section 개발
+    P1 기반 구축               :active, p1, 2026-08-17, 28d
+    P2 캡처 확보               :p2, after p1, 28d
+    P3 검색 완성               :crit, p3, after p2, 42d
+    P4 학습 루프               :p4, after p3, 35d
+    P5 지식 그래프             :crit, p5, after p4, 28d
+
+    section 릴리스
+    1차 릴리스                 :milestone, m1, 2026-11-22, 0d
+    2차 릴리스                 :milestone, m2, 2027-01-24, 0d
+</pre>
+<div class="fig-cap">그림 4-1. 전체 일정 간트 차트</div>
+</div>
+
+<h3>4.1 마일스톤 정의</h3>
+<table class="data">
+  <tr><th style="width:80px">마일스톤</th><th style="width:100px">시점</th><th>완료 판정 기준</th></tr>
+  <tr><td>M0 설계 완료</td><td>08/16</td><td>산출물 5종 확정 <span class="tag">완료</span></td></tr>
+  <tr><td>M1 기반 완성</td><td>W4 · 09/13</td><td>개념을 작성·수정하고 목록에서 볼 수 있다</td></tr>
+  <tr><td>M2 캡처 완성</td><td>W8 · 10/11</td><td>URL을 던지면 메타가 붙고 개념으로 승격된다</td></tr>
+  <tr><td><b>M3 1차 릴리스</b></td><td><b>W14 · 11/22</b></td><td><b>직접 구현한 검색이 관련도순으로 동작하고, 매일 실사용 가능하다</b></td></tr>
+  <tr><td>M4 학습 루프</td><td>W19 · 12/27</td><td>매일 학습 카드가 생성되고 퀴즈 결과가 복습 일정에 반영된다</td></tr>
+  <tr><td><b>M5 2차 릴리스</b></td><td><b>W23 · 01/24</b></td><td><b>목표 개념 지정 시 선수 학습 경로가 자동 계산된다</b></td></tr>
+</table>
+
+<div class="callout warn">
+  <b>M3에서 반드시 멈춘다</b>
+  1차 릴리스 후 <b>최소 2주간은 새 기능을 만들지 않고 쓰기만 한다.</b>
+  실제로 써보면 계획서에 없던 불편이 나오고, 계획서에 있던 기능 중 필요 없는 것도 드러난다.
+  이 2주가 Phase 4 이후의 범위를 정하는 근거가 된다.
+</div>
+
+<!-- ═══════════ 5 ═══════════ -->
+<h2 id="s5">5. Phase 1 상세 WBS</h2>
+
+<p>상세 계획은 <b>현재 단계인 Phase 1만</b> 작성한다. 각 작업의 구현 명세는 DOC-05 피처 개발 명세를 따른다.</p>
+
+<table class="data">
+  <tr><th style="width:62px">작업 ID</th><th style="width:190px">작업</th><th style="width:56px">공수</th>
+      <th style="width:48px">주차</th><th style="width:80px">선행</th><th>완료 조건</th></tr>
+  <tr><td>T1.1</td><td>리포 스캐폴딩</td><td class="num">4h</td><td class="num">W1</td><td>—</td>
+      <td>프론트·백엔드 개발 서버가 동시에 뜨고 통신된다</td></tr>
+  <tr><td>T1.2</td><td>DB 스키마 · 마이그레이션</td><td class="num">3h</td><td class="num">W1</td><td>T1.1</td>
+      <td>테이블이 생성되고 시드 데이터가 조회된다</td></tr>
+  <tr><td>T1.3</td><td>개념 CRUD API</td><td class="num">6h</td><td class="num">W1~W2</td><td>T1.2</td>
+      <td>OpenAPI 문서에서 4개 엔드포인트가 동작한다</td></tr>
+  <tr><td>T1.4</td><td>공통 레이아웃 · 라우팅</td><td class="num">6h</td><td class="num">W2</td><td>T1.1</td>
+      <td>상단바·좌측 내비가 모든 화면에 고정 표시된다</td></tr>
+  <tr><td>T1.5</td><td>개념 목록 화면</td><td class="num">6h</td><td class="num">W2~W3</td><td>T1.3 T1.4</td>
+      <td>카테고리 필터와 상태 배지가 동작한다</td></tr>
+  <tr><td>T1.6</td><td>개념 상세 화면</td><td class="num">5h</td><td class="num">W3</td><td>T1.5</td>
+      <td>마크다운 본문이 렌더링되고 탭 구조가 동작한다</td></tr>
+  <tr><td>T1.7</td><td>개념 편집 화면</td><td class="num">6h</td><td class="num">W3~W4</td><td>T1.6</td>
+      <td>작성·수정 후 목록과 상세에 즉시 반영된다</td></tr>
+  <tr><td>T1.8</td><td>단위 테스트 · 정리</td><td class="num">4h</td><td class="num">W4</td><td>T1.7</td>
+      <td>Service 계층 테스트 통과, README 작성</td></tr>
+  <tr><td colspan="2" style="text-align:right"><b>합계</b></td><td class="num"><b>36h</b></td>
+      <td class="num"><b>4주</b></td><td colspan="2"></td></tr>
+</table>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart LR
+    T11["T1.1<br/>스캐폴딩<br/>4h"] --> T12["T1.2<br/>DB 스키마<br/>3h"]
+    T11 --> T14["T1.4<br/>레이아웃<br/>6h"]
+    T12 --> T13["T1.3<br/>CRUD API<br/>6h"]
+    T13 --> T15["T1.5<br/>목록 화면<br/>6h"]
+    T14 --> T15
+    T15 --> T16["T1.6<br/>상세 화면<br/>5h"]
+    T16 --> T17["T1.7<br/>편집 화면<br/>6h"]
+    T17 --> T18["T1.8<br/>테스트<br/>4h"]
+</pre>
+<div class="fig-cap">그림 5-1. Phase 1 작업 의존 관계</div>
+</div>
+
+<div class="callout">
+  <b>T1.1과 T1.4는 병렬 가능한 유일한 구간</b>
+  나머지는 전부 직렬이다. 스캐폴딩만 끝나면 백엔드 스키마 작업과 프론트 레이아웃 작업을
+  기분에 따라 번갈아 할 수 있다. <b>혼자 하는 프로젝트에서 지루함은 실제 리스크</b>이므로 이 여지를 남겨둔다.
+</div>
+
+<!-- ═══════════ 6 ═══════════ -->
+<h2 id="s6">6. 속도 보정 방식</h2>
+
+<p>이 계획의 가장 중요한 부분이다. 추정은 틀리는 것이 정상이며, <b>틀린 것을 언제 어떻게 반영하는지</b>가 계획의 품질을 결정한다.</p>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+    A["Phase 착수"] --> B["작업별 실제 소요시간 기록"]
+    B --> C["Phase 완료"]
+    C --> D["실측 계수 산출<br/>실제 ÷ 추정"]
+    D --> E{"계수 범위"}
+    E -->|0.8 ~ 1.2| F["일정 유지<br/>추정이 정확했음"]
+    E -->|1.2 초과| G["남은 Phase 공수에<br/>계수 곱해 재산정"]
+    E -->|0.8 미만| H["여유분을 학습·리팩터링에 배정<br/>일정 당기지 않음"]
+    F & G & H --> I["다음 Phase 피처 명세 작성"]
+    I --> J["대시보드 갱신"]
+    J --> A
+</pre>
+<div class="fig-cap">그림 6-1. 단계별 속도 보정 사이클</div>
+</div>
+
+<h3>6.1 기록 방법</h3>
+<p>작업 하나가 끝날 때마다 실제 소요 시간을 대시보드 <code>tasks</code> 항목 옆에 남긴다.
+정밀할 필요는 없고 <b>30분 단위 반올림</b>이면 충분하다.</p>
+
+<h3>6.2 보정 규칙</h3>
+<table class="data">
+  <tr><th style="width:120px">실측 계수</th><th style="width:120px">해석</th><th>조치</th></tr>
+  <tr><td>0.8 ~ 1.2</td><td>추정 정확</td><td>일정 유지. 그대로 진행</td></tr>
+  <tr><td>1.2 ~ 1.5</td><td>다소 과소추정</td><td>남은 Phase 공수 × 계수로 재산정. 범위는 유지</td></tr>
+  <tr><td>1.5 초과</td><td>심각한 과소추정</td><td>재산정 + <b>Should 등급 기능 일부를 Could로 강등</b></td></tr>
+  <tr><td>0.8 미만</td><td>과대추정</td><td><b>일정을 당기지 않는다.</b> 남는 시간은 테스트·리팩터링·개념 정리에 배정</td></tr>
+</table>
+
+<div class="callout warn">
+  <b>빨리 끝났다고 일정을 당기지 않는 이유</b>
+  일정을 당기면 다음 단계의 여유가 사라지고, 한 번 밀리는 순간 전체가 무너진다.
+  마감이 없는 프로젝트에서 <b>속도를 올려서 얻는 이득은 없다.</b>
+  남는 시간은 품질과 학습에 쓰는 편이 프로젝트 수명에 유리하다.
+</div>
+
+<!-- ═══════════ 7 ═══════════ -->
+<h2 id="s7">7. 완주 전략</h2>
+
+<p>가장 큰 리스크는 기술 난이도가 아니라 <b>중도 이탈</b>이다 (R-02). 이에 대한 구조적 장치를 일정에 심어둔다.</p>
+
+<table class="data">
+  <tr><th style="width:44px">#</th><th style="width:180px">전략</th><th>구체적 적용</th></tr>
+  <tr><td>1</td><td>2주마다 "돌아가는 것"</td>
+      <td>모든 작업은 2주 안에 <b>화면에서 확인 가능한 결과</b>가 나오도록 쪼갠다.
+          백엔드만 4주 만드는 구성은 만들지 않는다</td></tr>
+  <tr><td>2</td><td>1차 릴리스 조기 배치</td>
+      <td>W14에 실사용 가능한 제품이 나온다. 절반 지점에서 <b>결과물이 손에 잡히면 이탈률이 급감</b>한다</td></tr>
+  <tr><td>3</td><td>지루한 구간에 재미 배치</td>
+      <td>CRUD가 지루해지는 P1 후반에 마크다운 렌더링·화면 작업을 배치.
+          알고리즘 구간(P3)이 힘들면 검색 결과 화면 튜닝으로 전환</td></tr>
+  <tr><td>4</td><td>휴지기를 계획에 포함</td>
+      <td>바쁜 주에 0시간이어도 <b>계획 실패가 아니다.</b> 주 10시간은 평균값이며 편차를 전제한다</td></tr>
+  <tr><td>5</td><td>학습 산출물 이중 활용</td>
+      <td>구현하며 배운 내용을 그대로 이 서비스의 개념 문서로 등록.
+          <b>개발이 곧 콘텐츠 생산</b>이 되어 두 번 일하지 않는다</td></tr>
+  <tr><td>6</td><td>막히면 우회 경로 확보</td>
+      <td>한글 토크나이징이 막히면 영문 전용으로 먼저 완성 후 되돌아온다.
+          <b>한 지점에서 2주 이상 막히지 않는 것</b>이 원칙</td></tr>
+</table>
+
+<div class="callout ok">
+  <b>전략 5가 이 프로젝트의 구조적 이점</b>
+  검색 엔진을 만들며 배운 역색인·BM25를 그 검색 엔진에 개념으로 등록한다.
+  개발이 진행될수록 콘텐츠가 쌓이고, 콘텐츠가 쌓일수록 검색 테스트 데이터가 확보된다.
+  <b>일정이 지연돼도 학습 성과는 계속 남는 구조</b>다.
+</div>
+
+<!-- ═══════════ 8 ═══════════ -->
+<h2 id="s8">8. 일정 리스크</h2>
+
+<table class="data">
+  <tr><th style="width:56px">ID</th><th style="width:180px">리스크</th><th style="width:60px">확률</th><th>대응</th></tr>
+  <tr><td>SR-01</td><td>P3 알고리즘 구간이 추정의 1.5배 초과</td><td>높음</td>
+      <td>가장 가능성 높은 시나리오. 영문 전용 검색으로 먼저 완성해 릴리스하고,
+          한글 처리는 P3.5로 분리해 후속 진행</td></tr>
+  <tr><td>SR-02</td><td>바쁜 시기로 수 주간 진행 정지</td><td>높음</td>
+      <td>재개 비용을 낮추는 게 핵심. 작업 종료 시 <b>다음에 할 일 한 줄</b>을 대시보드
+          <code>next</code>에 남긴다</td></tr>
+  <tr><td>SR-03</td><td>프론트 작업이 예상보다 오래 걸림</td><td>중간</td>
+      <td>TanStack Query·Tailwind 첫 사용 시 발생. P1에서 학습 비용을 대부분 지불하므로
+          P2 이후 가중치는 낮아짐</td></tr>
+  <tr><td>SR-04</td><td>설계 변경으로 재작업 발생</td><td>중간</td>
+      <td>피처 명세를 한 단계 앞서서만 쓰는 이유. 확정되지 않은 것을 미리 만들지 않는다</td></tr>
+  <tr><td>SR-05</td><td>완성도 욕심으로 한 화면에 과도한 시간 소모</td><td>중간</td>
+      <td>각 작업에 완료 조건(DoD)을 명시. <b>조건을 만족하면 다음으로 넘어간다</b></td></tr>
+</table>
+
+<div class="callout">
+  <b>다음 단계</b>
+  본 계획서 확정 후 <b>DOC-05 피처 개발 명세 (Phase 1)</b>를 작성하고 개발에 착수한다.
+  Phase 1 완료 시점에 실측 계수를 산출해 본 문서를 v1.1로 갱신한다.
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad:true, theme:'base',
+  themeVariables:{
+    primaryColor:'#eaf0ff', primaryTextColor:'#1a1d24', primaryBorderColor:'#2f5bd7',
+    lineColor:'#8892a4', secondaryColor:'#f6f8fb', tertiaryColor:'#ffffff',
+    fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Apple SD Gothic Neo,Noto Sans KR,sans-serif',
+    fontSize:'13px'
+  },
+  flowchart:{curve:'basis',padding:14},
+  gantt:{barHeight:22,barGap:6,topPadding:44,leftPadding:110,fontSize:12}
+});
+</script>
+</div>
+</body>
+</html>

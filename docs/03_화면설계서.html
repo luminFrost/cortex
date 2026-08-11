@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화면 설계서 — CS 학습 플랫폼</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+:root{
+  --ink:#1a1d24; --ink2:#4a5261; --line:#dfe3ea; --bg:#ffffff;
+  --soft:#f6f8fb; --accent:#2f5bd7; --accent-soft:#eaf0ff;
+  --warn:#b5651d; --warn-soft:#fdf3e7; --ok:#1f7a4d; --ok-soft:#e9f6ef;
+  --wf-line:#b9c0cc; --wf-fill:#f0f2f6; --wf-text:#7a8494;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  line-height:1.75;font-size:15px}
+.wrap{max-width:1000px;margin:0 auto;padding:48px 32px 96px}
+.doc-head{border-bottom:3px solid var(--ink);padding-bottom:20px;margin-bottom:8px}
+.doc-kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase}
+h1{font-size:32px;margin:8px 0 4px;letter-spacing:-.02em}
+.doc-sub{color:var(--ink2);font-size:15px;margin:0}
+table.meta{width:100%;border-collapse:collapse;margin:24px 0 48px;font-size:13.5px}
+table.meta td{border:1px solid var(--line);padding:9px 14px}
+table.meta td:nth-child(odd){background:var(--soft);font-weight:600;width:110px;color:var(--ink2)}
+h2{font-size:22px;margin:56px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+h3{font-size:17px;margin:36px 0 12px}
+h4{font-size:14.5px;margin:22px 0 8px;color:var(--ink2)}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:22px}
+li{margin:5px 0}
+table.data{width:100%;border-collapse:collapse;margin:18px 0;font-size:13px}
+table.data th{background:var(--ink);color:#fff;padding:10px 12px;text-align:left;font-weight:600}
+table.data td{border:1px solid var(--line);padding:9px 12px;vertical-align:top}
+table.data tr:nth-child(even) td{background:var(--soft)}
+code{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12.5px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.fig{border:1px solid var(--line);border-radius:10px;padding:24px;margin:22px 0;background:#fff;overflow-x:auto}
+.fig-cap{font-size:12.5px;color:var(--ink2);margin-top:14px;text-align:center;font-weight:600}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;margin:20px 0;border-radius:0 8px 8px 0;font-size:14px}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.callout b{display:block;margin-bottom:4px}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:20px 26px}
+.toc ol{margin:6px 0;padding-left:20px;font-size:14px;columns:2;column-gap:40px}
+.toc a{color:var(--ink2);text-decoration:none}
+.toc a:hover{color:var(--accent);text-decoration:underline}
+.mermaid{display:flex;justify-content:center}
+
+/* ─── 와이어프레임 ─── */
+.wf{border:1px solid var(--wf-line);border-radius:8px;background:#fdfdfe;padding:0;margin:18px 0;overflow:hidden;
+  font-size:12px;color:var(--wf-text)}
+.wf-bar{background:#e7eaef;border-bottom:1px solid var(--wf-line);padding:7px 12px;display:flex;gap:8px;align-items:center;
+  font-size:11px;font-weight:700;color:#5b6472;letter-spacing:.04em}
+.wf-dot{width:9px;height:9px;border-radius:50%;background:#cbd2dc}
+.wf-body{display:flex;min-height:260px}
+.wf-nav{width:150px;border-right:1px dashed var(--wf-line);padding:12px 10px;background:#f7f8fa;flex-shrink:0}
+.wf-main{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.wf-side{width:180px;border-left:1px dashed var(--wf-line);padding:12px 10px;background:#fafbfc;flex-shrink:0;
+  display:flex;flex-direction:column;gap:8px}
+.b{border:1px dashed var(--wf-line);border-radius:5px;background:var(--wf-fill);padding:9px 11px;
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:34px;line-height:1.4}
+.b.solid{border-style:solid;background:#fff}
+.b.hl{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.b.tall{min-height:80px}
+.b.xtall{min-height:130px}
+.b.lft{justify-content:flex-start;text-align:left}
+.b.sm{font-size:11px;min-height:26px;padding:5px 9px}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.col{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.navitem{padding:6px 9px;border-radius:5px;font-size:11.5px;margin-bottom:3px;border:1px dashed transparent}
+.navitem.on{background:var(--accent-soft);color:var(--accent);font-weight:700;border-color:var(--accent)}
+.navitem.plain{border-color:var(--wf-line);background:var(--wf-fill)}
+.wf-note{font-size:11.5px;color:var(--ink2);margin-top:8px;padding-left:4px}
+.wf-note b{color:var(--accent)}
+.anno{display:inline-block;background:var(--accent);color:#fff;border-radius:50%;width:17px;height:17px;
+  font-size:10.5px;line-height:17px;text-align:center;font-weight:700;margin-right:5px;flex-shrink:0}
+.scr{border:1px solid var(--line);border-radius:10px;margin:30px 0;overflow:hidden}
+.scr-hd{background:var(--ink);color:#fff;padding:11px 18px;font-weight:700;font-size:14.5px;
+  display:flex;justify-content:space-between;gap:12px;align-items:center}
+.scr-hd .id{font-family:ui-monospace,Menlo,monospace;font-size:12px;opacity:.75}
+.scr-bd{padding:16px 18px}
+.swatch{display:inline-flex;align-items:center;gap:8px;margin:4px 14px 4px 0;font-size:12.5px}
+.chip{width:26px;height:26px;border-radius:6px;border:1px solid var(--line)}
+@media print{.wrap{padding:0}h2{page-break-after:avoid}.fig,.scr{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="doc-head">
+  <div class="doc-kicker">Document 03 · UI / Screen Design</div>
+  <h1>화면 설계서</h1>
+  <p class="doc-sub">개인용 CS 학습 플랫폼 (가칭 <b>Cortex</b>)</p>
+</div>
+
+<table class="meta">
+  <tr><td>문서 ID</td><td>DOC-03-UI</td><td>버전</td><td>v1.0</td></tr>
+  <tr><td>작성일</td><td>2026-08-06</td><td>상태</td><td>초안 검토 요청</td></tr>
+  <tr><td>작성자</td><td>SOO</td><td>분류</td><td>화면 정의 산출물</td></tr>
+  <tr><td>관련 문서</td><td colspan="3">DOC-01-SD 시스템설계서 · DOC-02-FS 기능명세서</td></tr>
+</table>
+
+<div class="toc">
+  <b>목차</b>
+  <ol>
+    <li><a href="#s1">설계 원칙</a></li>
+    <li><a href="#s2">정보 구조 (IA)</a></li>
+    <li><a href="#s3">화면 목록</a></li>
+    <li><a href="#s4">화면 전환 흐름</a></li>
+    <li><a href="#s5">공통 레이아웃</a></li>
+    <li><a href="#s6">화면별 와이어프레임</a></li>
+    <li><a href="#s7">디자인 시스템 기초</a></li>
+    <li><a href="#s8">반응형 및 접근성</a></li>
+  </ol>
+</div>
+
+<!-- ═════════ 1 ═════════ -->
+<h2 id="s1">1. 설계 원칙</h2>
+
+<table class="data">
+  <tr><th style="width:40px">#</th><th style="width:190px">원칙</th><th>적용 방식</th></tr>
+  <tr><td>P1</td><td>캡처는 어디서든 1초 안에</td><td>전역 단축키 <code>Ctrl/Cmd + K</code>로 어느 화면에서든 인박스 입력창 호출</td></tr>
+  <tr><td>P2</td><td>홈은 "할 일"이지 "메뉴"가 아니다</td><td>홈 진입 시 오늘 할 학습이 바로 보이고, 클릭 한 번으로 시작</td></tr>
+  <tr><td>P3</td><td>검색은 항상 손 닿는 곳에</td><td>상단 검색바를 모든 화면에 고정 노출</td></tr>
+  <tr><td>P4</td><td>개념 상세가 학습의 중심</td><td>본문·자료·실습·퀴즈·관계를 한 화면 탭으로 통합. 화면 이동 최소화</td></tr>
+  <tr><td>P5</td><td>상태를 숨기지 않는다</td><td><code>draft</code> / <code>published</code> 배지를 목록·상세 어디서나 표시</td></tr>
+  <tr><td>P6</td><td>빈 화면도 다음 행동을 제안한다</td><td>결과 없음·할 일 없음 상태에 반드시 액션 버튼 배치</td></tr>
+</table>
+
+<!-- ═════════ 2 ═════════ -->
+<h2 id="s2">2. 정보 구조 (IA)</h2>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+    ROOT["Cortex"]
+    ROOT --> N1["오늘<br/>/"]
+    ROOT --> N2["인박스<br/>/inbox"]
+    ROOT --> N3["개념<br/>/concepts"]
+    ROOT --> N4["학습 지도<br/>/graph"]
+    ROOT --> N5["통계<br/>/stats"]
+    ROOT --> G["전역 검색<br/>/search"]
+
+    N1 --> N1a["학습 카드"]
+    N1 --> N1b["퀴즈 세션<br/>/quiz/session"]
+
+    N2 --> N2a["미처리"]
+    N2 --> N2b["처리 준비"]
+    N2 --> N2c["보관함"]
+    N2 --> N2d["승격 화면<br/>/inbox/:id/promote"]
+
+    N3 --> N3a["카테고리별 목록"]
+    N3 --> N3b["개념 상세<br/>/concepts/:id"]
+    N3b --> T1["본문"]
+    N3b --> T2["자료"]
+    N3b --> T3["실습"]
+    N3b --> T4["퀴즈"]
+    N3b --> T5["관계"]
+    N3 --> N3c["개념 편집<br/>/concepts/:id/edit"]
+
+    N4 --> N4a["전체 그래프"]
+    N4 --> N4b["학습 경로<br/>/graph/path/:id"]
+
+    N5 --> N5a["진도 · 잔디"]
+    N5 --> N5b["약점 진단"]
+</pre>
+<div class="fig-cap">그림 2-1. 정보 구조도 (IA)</div>
+</div>
+
+<div class="callout">
+  <b>1depth를 5개로 제한한 이유</b>
+  기능은 많지만 <b>주 메뉴는 5개를 넘기지 않는다.</b>
+  퀴즈·승격·경로 등은 독립 메뉴가 아니라 <b>흐름 안에서 진입</b>하는 화면으로 배치했다.
+  메뉴가 많아지면 "무엇부터 할지" 고민이 다시 생기는데, 이 제품은 그 고민을 없애는 게 목적이다.
+</div>
+
+<!-- ═════════ 3 ═════════ -->
+<h2 id="s3">3. 화면 목록</h2>
+
+<table class="data">
+  <tr><th style="width:70px">화면 ID</th><th style="width:130px">화면명</th><th style="width:190px">경로</th>
+      <th>주요 기능</th><th style="width:52px">Phase</th></tr>
+  <tr><td>SCR-01</td><td>오늘 (홈)</td><td><code>/</code></td><td>F4.1 오늘의 학습, 요약 지표</td><td>4</td></tr>
+  <tr><td>SCR-02</td><td>인박스</td><td><code>/inbox</code></td><td>F1.1 등록, F1.2 보강 결과 확인</td><td>2</td></tr>
+  <tr><td>SCR-03</td><td>승격</td><td><code>/inbox/:id/promote</code></td><td>F1.3 개념 승격</td><td>2</td></tr>
+  <tr><td>SCR-04</td><td>개념 목록</td><td><code>/concepts</code></td><td>F2.1 조회, F2.2 카테고리</td><td>1</td></tr>
+  <tr><td>SCR-05</td><td>개념 상세</td><td><code>/concepts/:id</code></td><td>F2.1 F2.3 F2.4 F4.2 F4.3</td><td>1</td></tr>
+  <tr><td>SCR-06</td><td>개념 편집</td><td><code>/concepts/:id/edit</code></td><td>F2.1 작성·수정</td><td>1</td></tr>
+  <tr><td>SCR-07</td><td>검색 결과</td><td><code>/search?q=</code></td><td>F3.1 통합 검색</td><td>3</td></tr>
+  <tr><td>SCR-08</td><td>퀴즈 세션</td><td><code>/quiz/session</code></td><td>F4.2 출제·채점, F5.1 갱신</td><td>4</td></tr>
+  <tr><td>SCR-09</td><td>학습 지도</td><td><code>/graph</code></td><td>F3.3 그래프, F3.4 경로</td><td>5</td></tr>
+  <tr><td>SCR-10</td><td>통계</td><td><code>/stats</code></td><td>F6.1 F6.2 F6.3</td><td>6</td></tr>
+  <tr><td>SCR-00</td><td>퀵 캡처 (모달)</td><td>전역 오버레이</td><td>F1.1 어디서든 등록</td><td>2</td></tr>
+</table>
+
+<!-- ═════════ 4 ═════════ -->
+<h2 id="s4">4. 화면 전환 흐름</h2>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+    START(("진입")) --> S01["SCR-01<br/>오늘"]
+
+    S01 -->|학습 시작| S05["SCR-05<br/>개념 상세"]
+    S01 -->|퀴즈 시작| S08["SCR-08<br/>퀴즈 세션"]
+    S01 -->|인박스 알림| S02["SCR-02<br/>인박스"]
+
+    S02 -->|승격| S03["SCR-03<br/>승격"]
+    S03 --> S05
+
+    S04["SCR-04<br/>개념 목록"] --> S05
+    S05 -->|편집| S06["SCR-06<br/>개념 편집"]
+    S06 --> S05
+    S05 -->|퀴즈 탭| S08
+    S05 -->|관계 탭| S09["SCR-09<br/>학습 지도"]
+
+    S07["SCR-07<br/>검색 결과"] --> S05
+    S07 -->|결과 없음| S00["SCR-00<br/>퀵 캡처"]
+
+    S08 -->|세션 종료| S01
+    S09 -->|노드 선택| S05
+    S10["SCR-10<br/>통계"] -->|약점 개념| S05
+
+    S00 -.->|등록 후 원위치| S01
+    GLOBAL["전역 검색바"] --> S07
+    HOTKEY["Cmd+K"] --> S00
+</pre>
+<div class="fig-cap">그림 4-1. 화면 전환 흐름도</div>
+</div>
+
+<div class="callout ok">
+  <b>모든 길은 개념 상세로 통한다</b>
+  검색·목록·그래프·통계 어디서 출발하든 종착지는 <b>SCR-05 개념 상세</b>다.
+  이 화면 하나에 읽기·실습·퀴즈·관계가 모두 있으므로 학습 중 화면 이동이 발생하지 않는다.
+</div>
+
+<!-- ═════════ 5 ═════════ -->
+<h2 id="s5">5. 공통 레이아웃</h2>
+
+<div class="wf">
+  <div class="wf-bar"><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span>
+    &nbsp;GLOBAL LAYOUT</div>
+  <div style="padding:12px 14px;border-bottom:1px dashed var(--wf-line);display:flex;gap:12px;align-items:center;background:#fff">
+    <div class="b sm solid" style="width:110px;flex:none">로고 · Cortex</div>
+    <div class="b sm hl" style="flex:1">전역 검색바 &nbsp;— &nbsp;검색어 입력 · Enter 시 SCR-07 이동</div>
+    <div class="b sm solid" style="width:120px;flex:none">+ 캡처 (Cmd+K)</div>
+  </div>
+  <div class="wf-body">
+    <div class="wf-nav">
+      <div style="font-size:10px;letter-spacing:.1em;margin-bottom:7px;font-weight:700">MAIN</div>
+      <div class="navitem on">오늘 <span style="float:right">3</span></div>
+      <div class="navitem plain">인박스 <span style="float:right">7</span></div>
+      <div class="navitem plain">개념</div>
+      <div class="navitem plain">학습 지도</div>
+      <div class="navitem plain">통계</div>
+      <div style="font-size:10px;letter-spacing:.1em;margin:14px 0 7px;font-weight:700">CATEGORY</div>
+      <div class="navitem plain">네트워크</div>
+      <div class="navitem plain">운영체제</div>
+      <div class="navitem plain">자료구조</div>
+      <div class="navitem plain">데이터베이스</div>
+    </div>
+    <div class="wf-main">
+      <div class="b tall">페이지 콘텐츠 영역</div>
+      <div class="b">보조 콘텐츠</div>
+    </div>
+  </div>
+</div>
+<div class="fig-cap">그림 5-1. 공통 레이아웃 구조</div>
+
+<table class="data">
+  <tr><th style="width:120px">영역</th><th>구성 요소</th><th>동작</th></tr>
+  <tr><td>상단바</td><td>로고, 전역 검색바, 퀵 캡처 버튼</td><td>모든 화면 고정. 스크롤 시에도 상단 유지</td></tr>
+  <tr><td>좌측 내비</td><td>주 메뉴 5개 + 카테고리 트리</td><td>메뉴에 배지로 미처리 건수 표시. 1024px 미만에서 접힘</td></tr>
+  <tr><td>본문</td><td>화면별 콘텐츠</td><td>최대 폭 1100px 중앙 정렬</td></tr>
+</table>
+
+<!-- ═════════ 6 ═════════ -->
+<h2 id="s6">6. 화면별 와이어프레임</h2>
+
+<!-- ─── SCR-01 ─── -->
+<div class="scr">
+  <div class="scr-hd"><span>오늘 (홈)</span><span class="id">SCR-01 · / · Phase 4</span></div>
+  <div class="scr-bd">
+    <div class="wf">
+      <div class="wf-bar"><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span>&nbsp;오늘</div>
+      <div class="wf-body">
+        <div class="wf-nav">
+          <div class="navitem on">오늘</div>
+          <div class="navitem plain">인박스 <span style="float:right">7</span></div>
+          <div class="navitem plain">개념</div>
+          <div class="navitem plain">학습 지도</div>
+          <div class="navitem plain">통계</div>
+        </div>
+        <div class="wf-main">
+          <div class="b lft solid" style="font-size:13px"><span class="anno">1</span>8월 6일 목요일 · 오늘의 학습</div>
+          <div class="row">
+            <div class="b sm">복습 대기<br><b style="font-size:16px;color:var(--accent)">5</b></div>
+            <div class="b sm">신규 학습<br><b style="font-size:16px">2</b></div>
+            <div class="b sm">인박스<br><b style="font-size:16px">7</b></div>
+            <div class="b sm">연속 학습<br><b style="font-size:16px">12일</b></div>
+          </div>
+          <div class="b lft hl"><span class="anno">2</span>오늘의 학습 시작 &nbsp;→ &nbsp;예상 18분</div>
+          <div class="b lft tall"><span class="anno">3</span>
+            <div style="text-align:left">복습 대상 목록<br>
+            <span style="font-size:11px">· nginx — 3회차 · 마지막 학습 6일 전<br>
+            · 역색인 — 2회차 · 마지막 학습 3일 전<br>
+            · TCP 3-way handshake — 5회차</span></div></div>
+          <div class="b lft"><span class="anno">4</span>약점 영역 알림 — "데이터베이스" 정답률 52%</div>
+          <div class="b lft sm"><span class="anno">5</span>인박스에 7일 이상 방치된 항목 3건 · 정리하기</div>
+        </div>
+        <div class="wf-side">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em">학습 잔디</div>
+          <div class="b tall sm">12주 히트맵</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em">최근 추가 자료</div>
+          <div class="b sm">유튜브 · nginx 튜닝</div>
+          <div class="b sm">블로그 · BM25 해설</div>
+        </div>
+      </div>
+    </div>
+    <table class="data">
+      <tr><th style="width:44px">번호</th><th style="width:150px">요소</th><th>동작 및 연동</th></tr>
+      <tr><td>1</td><td>날짜 헤더</td><td>당일 <code>daily_brief</code> 기준. <code>GET /api/daily</code></td></tr>
+      <tr><td>2</td><td>학습 시작 CTA</td><td>첫 항목부터 순차 진행. SCR-05 또는 SCR-08로 이동</td></tr>
+      <tr><td>3</td><td>복습 대상 목록</td><td>항목 클릭 시 해당 개념 상세로. 회차·경과일 표시</td></tr>
+      <tr><td>4</td><td>약점 알림</td><td>클릭 시 해당 카테고리 보강 퀴즈 세션 시작</td></tr>
+      <tr><td>5</td><td>인박스 리마인드</td><td>BR-07 규칙 적용. 클릭 시 SCR-02 이동</td></tr>
+    </table>
+    <div class="callout warn" style="font-size:13px">
+      <b>빈 상태 처리 (P6)</b>
+      복습 대상이 0건이면 "오늘 복습할 게 없습니다" 대신
+      <b>신규 학습 제안 또는 인박스 정리 버튼</b>을 노출한다. 홈이 죽은 화면이 되지 않게 한다.
+    </div>
+  </div>
+</div>
+
+<!-- ─── SCR-02 ─── -->
+<div class="scr">
+  <div class="scr-hd"><span>인박스</span><span class="id">SCR-02 · /inbox · Phase 2</span></div>
+  <div class="scr-bd">
+    <div class="wf">
+      <div class="wf-bar"><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span>&nbsp;인박스</div>
+      <div class="wf-body">
+        <div class="wf-nav">
+          <div class="navitem plain">오늘</div>
+          <div class="navitem on">인박스</div>
+          <div class="navitem plain">개념</div>
+          <div class="navitem plain">학습 지도</div>
+        </div>
+        <div class="wf-main">
+          <div class="b hl lft"><span class="anno">1</span>무엇이 궁금한가요? &nbsp;— &nbsp;주제나 URL을 붙여넣고 Enter</div>
+          <div class="row">
+            <div class="b sm hl">미처리 4</div>
+            <div class="b sm">처리 준비 3</div>
+            <div class="b sm">보관함</div>
+          </div>
+          <div class="b lft"><span class="anno">2</span>
+            <div style="text-align:left"><b>BM25가 TF-IDF랑 뭐가 다른지</b><br>
+            <span style="font-size:11px">메모 없음 · 2시간 전 · <span style="color:var(--accent)">유사 개념: 역색인, TF-IDF</span></span></div></div>
+          <div class="b lft"><span class="anno">3</span>
+            <div style="text-align:left;display:flex;gap:9px;align-items:center">
+              <span style="width:44px;height:32px;border:1px dashed var(--wf-line);background:#e9ecf1;display:inline-block;flex:none"></span>
+              <span><b>nginx 성능 튜닝 가이드</b><br>
+              <span style="font-size:11px">nginx.org · 자동 수집됨 · 어제</span></span></div></div>
+          <div class="b lft" style="opacity:.6"><span class="anno">4</span>
+            <div style="text-align:left"><b>커널 스케줄러 CFS</b><br>
+            <span style="font-size:11px">메타 수집 중...</span></div></div>
+          <div class="row">
+            <div class="b sm">선택 항목 승격</div>
+            <div class="b sm">보관</div>
+            <div class="b sm">삭제</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <table class="data">
+      <tr><th style="width:44px">번호</th><th style="width:150px">요소</th><th>동작 및 연동</th></tr>
+      <tr><td>1</td><td>퀵 입력창</td><td>화면 진입 시 자동 포커스. Enter 즉시 등록 후 입력창 초기화. <code>POST /api/inbox</code></td></tr>
+      <tr><td>2</td><td>텍스트 항목</td><td>보강 완료 시 유사 개념 추천 표시. 클릭 시 SCR-03</td></tr>
+      <tr><td>3</td><td>URL 항목</td><td>OG 메타 기반 썸네일·제목 자동 표시</td></tr>
+      <tr><td>4</td><td>보강 진행중</td><td><code>enriching</code> 상태. 반투명 + 스켈레톤. 완료 시 자동 갱신</td></tr>
+    </table>
+    <div class="callout" style="font-size:13px">
+      <b>입력창이 최상단·자동 포커스인 이유</b>
+      원칙 P1에 따라 이 화면의 목적은 <b>목록 조회가 아니라 입력</b>이다.
+      들어오자마자 타이핑이 가능해야 캡처 마찰이 0에 가까워진다.
+    </div>
+  </div>
+</div>
+
+<!-- ─── SCR-05 ─── -->
+<div class="scr">
+  <div class="scr-hd"><span>개념 상세 — 학습의 중심</span><span class="id">SCR-05 · /concepts/:id · Phase 1</span></div>
+  <div class="scr-bd">
+    <div class="wf">
+      <div class="wf-bar"><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span>&nbsp;개념 상세</div>
+      <div class="wf-body">
+        <div class="wf-nav">
+          <div class="navitem plain">오늘</div>
+          <div class="navitem plain">인박스</div>
+          <div class="navitem on">개념</div>
+          <div class="navitem plain">학습 지도</div>
+        </div>
+        <div class="wf-main">
+          <div class="b lft solid"><span class="anno">1</span>
+            <div style="text-align:left"><b style="font-size:14px">nginx</b>
+            <span style="font-size:10px;background:var(--ok-soft);color:var(--ok);padding:1px 7px;border-radius:10px;margin-left:6px">published</span>
+            <span style="font-size:10px;background:#eceff3;padding:1px 7px;border-radius:10px;margin-left:3px">네트워크</span><br>
+            <span style="font-size:11px">3회차 복습 · 다음 복습 8월 12일 · 숙련도 68%</span></div></div>
+          <div class="row" style="gap:5px">
+            <div class="b sm hl">본문</div>
+            <div class="b sm">자료 4</div>
+            <div class="b sm">실습 2</div>
+            <div class="b sm">퀴즈 5</div>
+            <div class="b sm">관계 6</div>
+          </div>
+          <div class="b lft xtall"><span class="anno">2</span>
+            <div style="text-align:left">마크다운 렌더링 본문<br>
+            <span style="font-size:11px">이벤트 기반 아키텍처를 사용하는 웹 서버로, 적은 자원으로<br>
+            많은 동시 접속을 처리한다. Apache의 프로세스/스레드 모델과 대비된다...<br><br>
+            [코드 블록] [표] [이미지]</span></div></div>
+          <div class="row">
+            <div class="b sm">편집</div>
+            <div class="b sm hl">퀴즈 풀기</div>
+            <div class="b sm">실습 시작</div>
+          </div>
+        </div>
+        <div class="wf-side">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em"><span class="anno">3</span>선수 개념</div>
+          <div class="b sm">웹 서버</div>
+          <div class="b sm">리버스 프록시</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;margin-top:6px"><span class="anno">4</span>연관 개념</div>
+          <div class="b sm">Apache</div>
+          <div class="b sm">로드 밸런서</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;margin-top:6px"><span class="anno">5</span>복습 이력</div>
+          <div class="b sm tall">그래프 · 정답률 추이</div>
+        </div>
+      </div>
+    </div>
+    <table class="data">
+      <tr><th style="width:44px">번호</th><th style="width:150px">요소</th><th>동작 및 연동</th></tr>
+      <tr><td>1</td><td>헤더</td><td>상태 배지(P5), 카테고리, 복습 회차·다음 예정일 표시</td></tr>
+      <tr><td>2</td><td>탭 콘텐츠</td><td>본문/자료/실습/퀴즈/관계. 탭 전환 시 URL 해시 갱신하여 뒤로가기 지원</td></tr>
+      <tr><td>3</td><td>선수 개념</td><td>클릭 시 해당 개념 이동. 미학습이면 경고 아이콘 표시</td></tr>
+      <tr><td>4</td><td>연관 개념</td><td>양방향 관계. 그래프 보기 링크 제공</td></tr>
+      <tr><td>5</td><td>복습 이력</td><td>회차별 정답률 추이 미니 차트</td></tr>
+    </table>
+    <div class="callout ok" style="font-size:13px">
+      <b>원칙 P4의 구현</b>
+      본문을 읽다가 퀴즈를 풀고 실습으로 넘어가는 동안 <b>화면 이동이 없다.</b>
+      학습 흐름이 끊기는 가장 큰 원인이 화면 전환이므로, 개념 관련 모든 활동을 탭으로 통합했다.
+    </div>
+  </div>
+</div>
+
+<!-- ─── SCR-07 ─── -->
+<div class="scr">
+  <div class="scr-hd"><span>검색 결과</span><span class="id">SCR-07 · /search?q= · Phase 3</span></div>
+  <div class="scr-bd">
+    <div class="wf">
+      <div class="wf-bar"><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span>&nbsp;검색</div>
+      <div class="wf-body">
+        <div class="wf-nav">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;margin-bottom:7px">필터</div>
+          <div class="navitem on">전체 24</div>
+          <div class="navitem plain">네트워크 11</div>
+          <div class="navitem plain">운영체제 6</div>
+          <div class="navitem plain">자료구조 7</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;margin:14px 0 7px">상태</div>
+          <div class="navitem plain">published</div>
+          <div class="navitem plain">draft</div>
+        </div>
+        <div class="wf-main">
+          <div class="b lft hl"><span class="anno">1</span>"이벤트 기반 서버" &nbsp;— &nbsp;24건 · 43ms</div>
+          <div class="b lft"><span class="anno">2</span>
+            <div style="text-align:left"><b>nginx</b> <span style="font-size:10px;color:var(--accent)">score 8.42</span>
+            <span style="font-size:10px;background:#eceff3;padding:1px 6px;border-radius:10px;margin-left:4px">네트워크</span><br>
+            <span style="font-size:11px">...<mark style="background:#fff2a8">이벤트 기반</mark> 아키텍처를 사용하는 웹 <mark style="background:#fff2a8">서버</mark>로,
+            적은 자원으로 많은 동시 접속을...</span></div></div>
+          <div class="b lft">
+            <div style="text-align:left"><b>이벤트 루프</b> <span style="font-size:10px;color:var(--accent)">score 6.17</span><br>
+            <span style="font-size:11px">...단일 스레드에서 <mark style="background:#fff2a8">이벤트</mark>를 순차 처리하는...</span></div></div>
+          <div class="b lft" style="opacity:.65">
+            <div style="text-align:left"><b>Apache MPM</b> <span style="font-size:10px;color:var(--accent)">score 3.05</span>
+            <span style="font-size:10px;background:var(--warn-soft);color:var(--warn);padding:1px 6px;border-radius:10px;margin-left:4px">draft</span><br>
+            <span style="font-size:11px">...프로세스 <mark style="background:#fff2a8">기반</mark> 모델과 대비하여...</span></div></div>
+          <div class="b lft sm"><span class="anno">3</span>찾는 내용이 없나요? &nbsp;→ &nbsp;"이벤트 기반 서버"를 인박스에 담기</div>
+        </div>
+      </div>
+    </div>
+    <table class="data">
+      <tr><th style="width:44px">번호</th><th style="width:150px">요소</th><th>동작 및 연동</th></tr>
+      <tr><td>1</td><td>결과 요약</td><td>검색어, 건수, <b>소요 시간 노출</b> — 직접 만든 엔진의 성능을 항상 확인</td></tr>
+      <tr><td>2</td><td>결과 항목</td><td>BM25 점수 표시, 매칭 위치 기반 스니펫 + 하이라이트. <code>draft</code>는 하위 정렬 + 흐리게</td></tr>
+      <tr><td>3</td><td>인박스 유도</td><td>원칙 P6. 0건일 때는 이 블록만 크게 노출</td></tr>
+    </table>
+    <div class="callout" style="font-size:13px">
+      <b>점수와 응답 시간을 사용자에게 노출하는 이유</b>
+      일반 제품이라면 숨길 정보지만, 이 프로젝트는 <b>검색 엔진을 직접 만드는 것이 목적</b>이다.
+      파라미터를 바꿨을 때 순위와 속도가 어떻게 달라지는지 즉시 보여야 실험이 가능하다.
+    </div>
+  </div>
+</div>
+
+<!-- ─── SCR-08 ─── -->
+<div class="scr">
+  <div class="scr-hd"><span>퀴즈 세션</span><span class="id">SCR-08 · /quiz/session · Phase 4</span></div>
+  <div class="scr-bd">
+    <div class="wf">
+      <div class="wf-bar"><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span>&nbsp;퀴즈</div>
+      <div class="wf-body" style="min-height:230px">
+        <div class="wf-main" style="padding:18px 22px">
+          <div class="b sm lft"><span class="anno">1</span>3 / 8 &nbsp;━━━━━━━━░░░░░░░ &nbsp;· nginx</div>
+          <div class="b lft tall"><span class="anno">2</span>
+            <div style="text-align:left;font-size:13px">nginx가 Apache보다 적은 메모리로 많은 동시 접속을<br>처리할 수 있는 근본적인 이유는?</div></div>
+          <div class="col">
+            <div class="b lft sm">① 요청마다 프로세스를 새로 생성하기 때문</div>
+            <div class="b lft sm hl">② 이벤트 기반 비동기 방식으로 소수 프로세스가 다중 연결을 처리하기 때문</div>
+            <div class="b lft sm">③ 정적 파일만 처리하기 때문</div>
+            <div class="b lft sm">④ C언어로 작성되었기 때문</div>
+          </div>
+          <div class="row">
+            <div class="b sm" style="flex:0 0 110px">모르겠음</div>
+            <div class="b sm hl"><span class="anno">3</span>제출</div>
+          </div>
+        </div>
+        <div class="wf-side" style="width:200px">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em"><span class="anno">4</span>채점 결과 영역</div>
+          <div class="b sm" style="border-color:var(--ok);background:var(--ok-soft);color:var(--ok)">정답 · 6.2초</div>
+          <div class="b tall sm lft" style="text-align:left">해설<br>
+            <span style="font-size:10.5px">Apache의 prefork MPM은 연결당 프로세스를 할당하지만, nginx는 이벤트 루프로...</span></div>
+          <div class="b sm">quality 4 산출</div>
+          <div class="b sm hl">다음 복습 · 8월 18일</div>
+          <div class="b sm">개념 본문 보기</div>
+        </div>
+      </div>
+    </div>
+    <table class="data">
+      <tr><th style="width:44px">번호</th><th style="width:150px">요소</th><th>동작 및 연동</th></tr>
+      <tr><td>1</td><td>진행 표시</td><td>세션 내 위치와 대상 개념 표시</td></tr>
+      <tr><td>2</td><td>문항</td><td>객관식·단답형·빈칸 3종 지원. 노출 시각부터 응답 시간 측정 시작</td></tr>
+      <tr><td>3</td><td>제출</td><td><code>POST /api/quiz/:id/answer</code> → 즉시 채점 → SM-2 갱신</td></tr>
+      <tr><td>4</td><td>채점 패널</td><td>정오·소요시간·해설·산출된 quality·다음 복습일까지 <b>모두 노출</b></td></tr>
+    </table>
+    <div class="callout warn" style="font-size:13px">
+      <b>quality 값과 다음 복습일을 굳이 보여주는 이유</b>
+      SM-2 알고리즘을 직접 구현하는 만큼, <b>입력이 어떻게 출력으로 이어지는지 눈으로 확인</b>해야
+      검증과 튜닝이 가능하다. 실사용 학습 도구이면서 동시에 알고리즘 관찰 도구가 된다.
+    </div>
+  </div>
+</div>
+
+<!-- ─── SCR-09 ─── -->
+<div class="scr">
+  <div class="scr-hd"><span>학습 지도</span><span class="id">SCR-09 · /graph · Phase 5</span></div>
+  <div class="scr-bd">
+    <div class="wf">
+      <div class="wf-bar"><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span>&nbsp;학습 지도</div>
+      <div class="wf-body">
+        <div class="wf-main" style="padding:12px">
+          <div class="row">
+            <div class="b sm hl" style="flex:2">목표 개념 선택 — BM25</div>
+            <div class="b sm">전체 보기</div>
+            <div class="b sm">경로만</div>
+          </div>
+          <div class="b xtall lft" style="min-height:170px;align-items:stretch">
+            <div style="width:100%;text-align:center;font-size:11px;padding-top:6px">
+              <span class="anno">1</span>그래프 캔버스 · React Flow<br><br>
+              <span style="display:inline-block;border:1px solid var(--ok);background:var(--ok-soft);color:var(--ok);
+                border-radius:5px;padding:4px 12px;margin:3px">토큰화 ✓</span>
+              <span style="color:var(--wf-line)">→</span>
+              <span style="display:inline-block;border:1px solid var(--ok);background:var(--ok-soft);color:var(--ok);
+                border-radius:5px;padding:4px 12px;margin:3px">역색인 ✓</span>
+              <span style="color:var(--wf-line)">→</span>
+              <span style="display:inline-block;border:1px dashed var(--wf-line);background:#fff;
+                border-radius:5px;padding:4px 12px;margin:3px">TF-IDF</span><br>
+              <span style="color:var(--wf-line)">↓</span><br>
+              <span style="display:inline-block;border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent);
+                border-radius:5px;padding:4px 14px;margin:3px;font-weight:700">BM25 · 목표</span>
+            </div>
+          </div>
+          <div class="b lft sm"><span class="anno">2</span>학습 경로 — 토큰화 ✓ → 역색인 ✓ → <b>TF-IDF</b> → 문서길이 정규화 → BM25 &nbsp;(남은 3개 · 약 40분)</div>
+        </div>
+        <div class="wf-side">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em"><span class="anno">3</span>범례</div>
+          <div class="b sm" style="border-color:var(--ok);background:var(--ok-soft);color:var(--ok)">정착</div>
+          <div class="b sm" style="border-color:var(--accent);background:var(--accent-soft);color:var(--accent)">학습중</div>
+          <div class="b sm">미학습</div>
+          <div class="b sm" style="opacity:.5">draft</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;margin-top:8px">필터</div>
+          <div class="b sm">카테고리별</div>
+          <div class="b sm">선수 관계만</div>
+        </div>
+      </div>
+    </div>
+    <table class="data">
+      <tr><th style="width:44px">번호</th><th style="width:150px">요소</th><th>동작 및 연동</th></tr>
+      <tr><td>1</td><td>그래프 캔버스</td><td>확대·이동·노드 드래그. 노드 클릭 시 SCR-05 이동. <code>GET /api/graph</code></td></tr>
+      <tr><td>2</td><td>학습 경로</td><td>위상정렬 결과. 정착 개념은 체크 표시 후 제외. <code>GET /api/graph/path/:id</code></td></tr>
+      <tr><td>3</td><td>범례</td><td>숙련도별 색상 구분. 한눈에 학습 공백 파악</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ─── SCR-00 ─── -->
+<div class="scr">
+  <div class="scr-hd"><span>퀵 캡처 (전역 모달)</span><span class="id">SCR-00 · Cmd+K · Phase 2</span></div>
+  <div class="scr-bd">
+    <div class="wf" style="max-width:560px;margin:18px auto">
+      <div class="wf-bar">QUICK CAPTURE — 어느 화면에서든 호출</div>
+      <div style="padding:18px">
+        <div class="b hl lft" style="min-height:44px">무엇이 궁금한가요?</div>
+        <div style="height:9px"></div>
+        <div class="b sm lft" style="opacity:.8">메모 추가 (선택)</div>
+        <div style="height:9px"></div>
+        <div class="row">
+          <div class="b sm" style="flex:0 0 auto;padding:5px 12px">Esc 닫기</div>
+          <div class="b sm hl">Enter 담기</div>
+        </div>
+        <div class="wf-note" style="margin-top:12px">
+          <b>동작</b> · 저장 후 모달만 닫히고 <b>원래 보던 화면 그대로 유지</b>.
+          토스트로 등록 확인 및 실행취소 제공.
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="font-size:13px">
+      <b>이 모달이 제품의 진입점이다</b>
+      개념 문서를 읽다가, 검색하다가, 퀴즈를 풀다가 <b>흐름을 끊지 않고</b> 궁금증을 담을 수 있어야 한다.
+      화면 이동이 필요한 순간 캡처는 일어나지 않는다.
+    </div>
+  </div>
+</div>
+
+<!-- ═════════ 7 ═════════ -->
+<h2 id="s7">7. 디자인 시스템 기초</h2>
+
+<h3>7.1 색상</h3>
+<div style="margin:14px 0">
+  <span class="swatch"><span class="chip" style="background:#1a1d24"></span> Ink · 본문</span>
+  <span class="swatch"><span class="chip" style="background:#4a5261"></span> Ink2 · 보조</span>
+  <span class="swatch"><span class="chip" style="background:#2f5bd7"></span> Accent · 주요 액션</span>
+  <span class="swatch"><span class="chip" style="background:#1f7a4d"></span> Success · 정착 · 정답</span>
+  <span class="swatch"><span class="chip" style="background:#b5651d"></span> Warning · draft · 주의</span>
+  <span class="swatch"><span class="chip" style="background:#c0392b"></span> Danger · 오답 · 삭제</span>
+  <span class="swatch"><span class="chip" style="background:#f6f8fb"></span> Surface · 배경</span>
+</div>
+
+<table class="data">
+  <tr><th style="width:130px">의미</th><th style="width:110px">색상</th><th>사용처</th></tr>
+  <tr><td>주요 액션</td><td>Accent</td><td>학습 시작, 제출, 담기 버튼. <b>화면당 1개만</b></td></tr>
+  <tr><td>정착 · 정답</td><td>Success</td><td>숙련 개념 노드, 정답 피드백, 완료 체크</td></tr>
+  <tr><td>draft · 주의</td><td>Warning</td><td>미검수 상태 배지, 적체 알림</td></tr>
+  <tr><td>오답 · 파괴</td><td>Danger</td><td>오답 피드백, 삭제 확인</td></tr>
+</table>
+
+<h3>7.2 타이포그래피</h3>
+<table class="data">
+  <tr><th style="width:110px">역할</th><th style="width:110px">크기 / 굵기</th><th>사용처</th></tr>
+  <tr><td>H1</td><td>28px / 700</td><td>화면 제목, 개념 제목</td></tr>
+  <tr><td>H2</td><td>20px / 700</td><td>섹션 구분</td></tr>
+  <tr><td>Body</td><td>15px / 400 · 행간 1.75</td><td>개념 본문 — <b>장문 가독성 최우선</b></td></tr>
+  <tr><td>Caption</td><td>12.5px / 500</td><td>메타 정보, 날짜, 점수</td></tr>
+  <tr><td>Mono</td><td>13px</td><td>코드 블록, 명령어, ID</td></tr>
+</table>
+
+<h3>7.3 핵심 컴포넌트</h3>
+<table class="data">
+  <tr><th style="width:150px">컴포넌트</th><th>변형</th><th>사용 화면</th></tr>
+  <tr><td>ConceptCard</td><td>목록형 / 카드형 / 검색결과형</td><td>SCR-01 04 07 09</td></tr>
+  <tr><td>StatusBadge</td><td>draft / review / published / archived</td><td>전 화면 (원칙 P5)</td></tr>
+  <tr><td>MasteryBar</td><td>숙련도 0~100% 게이지</td><td>SCR-05 09 10</td></tr>
+  <tr><td>QuickCaptureModal</td><td>전역 오버레이</td><td>전 화면</td></tr>
+  <tr><td>QuizCard</td><td>객관식 / 단답형 / 빈칸</td><td>SCR-08</td></tr>
+  <tr><td>EmptyState</td><td>검색 0건 / 할 일 없음 / 인박스 비움</td><td>전 화면 (원칙 P6)</td></tr>
+  <tr><td>SearchBar</td><td>전역 고정형 / 인라인형</td><td>전 화면 (원칙 P3)</td></tr>
+</table>
+
+<!-- ═════════ 8 ═════════ -->
+<h2 id="s8">8. 반응형 및 접근성</h2>
+
+<h3>8.1 브레이크포인트</h3>
+<table class="data">
+  <tr><th style="width:130px">구간</th><th style="width:120px">기준</th><th>레이아웃 변화</th></tr>
+  <tr><td>Desktop</td><td>1280px 이상</td><td>좌측 내비 + 본문 + 우측 패널 3단</td></tr>
+  <tr><td>Laptop</td><td>1024 ~ 1279px</td><td>우측 패널을 본문 하단으로 이동</td></tr>
+  <tr><td>Tablet</td><td>768 ~ 1023px</td><td>좌측 내비 접힘(햄버거). 본문 단일 컬럼</td></tr>
+  <tr><td>Mobile</td><td>767px 이하</td><td>하단 탭바 전환. 그래프 화면은 읽기 전용 축소 뷰</td></tr>
+</table>
+
+<h3>8.2 키보드 조작</h3>
+<table class="data">
+  <tr><th style="width:150px">단축키</th><th>동작</th></tr>
+  <tr><td><code>Cmd/Ctrl + K</code></td><td>퀵 캡처 모달 열기 — 어느 화면에서든</td></tr>
+  <tr><td><code>/</code></td><td>전역 검색바 포커스</td></tr>
+  <tr><td><code>1</code> ~ <code>4</code></td><td>퀴즈 세션 중 보기 선택</td></tr>
+  <tr><td><code>Enter</code></td><td>제출 · 다음 문항</td></tr>
+  <tr><td><code>Esc</code></td><td>모달 닫기 · 세션 나가기</td></tr>
+</table>
+
+<h3>8.3 접근성 기준</h3>
+<ul>
+  <li>본문 텍스트 대비율 4.5:1 이상 (WCAG AA)</li>
+  <li>정답·오답을 색상만으로 구분하지 않고 아이콘·텍스트 병기</li>
+  <li>모든 인터랙티브 요소에 포커스 링 표시</li>
+  <li>그래프 화면은 시각 정보이므로 <b>학습 경로 목록을 텍스트로 병행 제공</b></li>
+</ul>
+
+<div class="callout ok">
+  <b>다음 단계</b>
+  본 문서까지 확정되면 Phase 1 착수 조건이 갖춰진다.
+  후속 산출물은 ① API 상세 명세(OpenAPI) ② DB 마이그레이션 스크립트 ③ 프로젝트 리포 스캐폴딩 순으로 진행한다.
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad:true, theme:'base',
+  themeVariables:{
+    primaryColor:'#eaf0ff', primaryTextColor:'#1a1d24', primaryBorderColor:'#2f5bd7',
+    lineColor:'#8892a4', secondaryColor:'#f6f8fb', tertiaryColor:'#ffffff',
+    fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Apple SD Gothic Neo,Noto Sans KR,sans-serif',
+    fontSize:'13px'
+  },
+  flowchart:{curve:'basis',padding:14}
+});
+</script>
+</div>
+</body>
+</html>

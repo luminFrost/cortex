@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시스템 설계서 — CS 학습 플랫폼</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+:root{
+  --ink:#1a1d24; --ink2:#4a5261; --line:#dfe3ea; --bg:#ffffff;
+  --soft:#f6f8fb; --accent:#2f5bd7; --accent-soft:#eaf0ff;
+  --warn:#b5651d; --warn-soft:#fdf3e7; --ok:#1f7a4d; --ok-soft:#e9f6ef;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  line-height:1.75; font-size:15px;
+}
+.wrap{max-width:1000px;margin:0 auto;padding:48px 32px 96px}
+.doc-head{border-bottom:3px solid var(--ink);padding-bottom:20px;margin-bottom:8px}
+.doc-kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase}
+h1{font-size:32px;margin:8px 0 4px;letter-spacing:-.02em}
+.doc-sub{color:var(--ink2);font-size:15px;margin:0}
+table.meta{width:100%;border-collapse:collapse;margin:24px 0 48px;font-size:13.5px}
+table.meta td{border:1px solid var(--line);padding:9px 14px}
+table.meta td:nth-child(odd){background:var(--soft);font-weight:600;width:110px;color:var(--ink2)}
+h2{font-size:22px;margin:56px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--line);letter-spacing:-.01em}
+h3{font-size:17px;margin:34px 0 12px;color:var(--ink)}
+h4{font-size:15px;margin:24px 0 8px;color:var(--ink2)}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:22px}
+li{margin:5px 0}
+table.data{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px}
+table.data th{background:var(--ink);color:#fff;padding:10px 12px;text-align:left;font-weight:600}
+table.data td{border:1px solid var(--line);padding:9px 12px;vertical-align:top}
+table.data tr:nth-child(even) td{background:var(--soft)}
+code{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:#171a21;color:#e6e9ef;padding:18px 20px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;border:none;color:inherit;padding:0}
+.fig{border:1px solid var(--line);border-radius:10px;padding:24px;margin:22px 0;background:#fff;overflow-x:auto}
+.fig-cap{font-size:12.5px;color:var(--ink2);margin-top:14px;text-align:center;font-weight:600}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;margin:20px 0;border-radius:0 8px 8px 0;font-size:14px}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.callout b{display:block;margin-bottom:4px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
+.tag.core{background:#ffe9e9;color:#c0392b}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:20px 26px;margin:0 0 12px}
+.toc ol{margin:6px 0;padding-left:20px;font-size:14px;columns:2;column-gap:40px}
+.toc a{color:var(--ink2);text-decoration:none}
+.toc a:hover{color:var(--accent);text-decoration:underline}
+.formula{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:14px 0;
+  font-family:ui-monospace,Menlo,monospace;font-size:13.5px;text-align:center}
+.mermaid{display:flex;justify-content:center}
+@media print{.wrap{padding:0}h2{page-break-after:avoid}.fig{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="doc-head">
+  <div class="doc-kicker">Document 01 · System Design</div>
+  <h1>시스템 설계서</h1>
+  <p class="doc-sub">개인용 CS 학습 플랫폼 (가칭 <b>Cortex</b>)</p>
+</div>
+
+<table class="meta">
+  <tr><td>문서 ID</td><td>DOC-01-SD</td><td>버전</td><td>v1.0</td></tr>
+  <tr><td>작성일</td><td>2026-08-06</td><td>상태</td><td>초안 검토 요청</td></tr>
+  <tr><td>작성자</td><td>SOO</td><td>분류</td><td>기술 설계 산출물</td></tr>
+  <tr><td>관련 문서</td><td colspan="3">DOC-02-FS 기능명세서 · DOC-03-UI 화면설계서</td></tr>
+</table>
+
+<div class="toc">
+  <b>목차</b>
+  <ol>
+    <li><a href="#s1">개요 및 범위</a></li>
+    <li><a href="#s2">시스템 구성도</a></li>
+    <li><a href="#s3">논리 아키텍처</a></li>
+    <li><a href="#s4">기술 스택</a></li>
+    <li><a href="#s5">데이터 모델 (ERD)</a></li>
+    <li><a href="#s6">핵심 엔진 설계</a></li>
+    <li><a href="#s7">주요 시퀀스</a></li>
+    <li><a href="#s8">API 설계 원칙</a></li>
+    <li><a href="#s9">비기능 요구사항</a></li>
+    <li><a href="#s10">리스크 및 대응</a></li>
+  </ol>
+</div>
+
+<!-- ══════════════════ 1 ══════════════════ -->
+<h2 id="s1">1. 개요 및 범위</h2>
+
+<h3>1.1 배경</h3>
+<p>학습자는 CS 개념을 검색으로 찾아 이해하지만, 그 내용이 <b>구조화되어 축적되지 않기 때문에</b>
+일정 시간이 지나면 같은 내용을 반복 검색하게 된다. 또한 읽기만 하고 실습·인출 연습이 없어
+장기 기억으로 전이되지 않는다.</p>
+
+<h3>1.2 목적</h3>
+<div class="callout">
+  <b>제품 목적</b>
+  검색해서 찾은 지식을 <b>다시 검색하지 않아도 되는 상태</b>로 만든다.
+  캡처 → 구조화 → 인출 연습 → 간격 반복의 순환을 시스템이 대신 관리한다.
+</div>
+
+<h3>1.3 부가 목적 (학습 목표)</h3>
+<p>본 프로젝트는 실사용 제품인 동시에 <b>CS 학습 수단</b>이다. 따라서 다음 영역은
+외부 라이브러리 대체 없이 <b>직접 구현</b>하는 것을 원칙으로 한다.</p>
+<table class="data">
+  <tr><th>영역</th><th>직접 구현 대상</th><th>대체 가능했던 것</th></tr>
+  <tr><td>자료구조 / 검색</td><td>토크나이저, 역색인, BM25 랭킹</td><td>Elasticsearch, Whoosh</td></tr>
+  <tr><td>알고리즘</td><td>SM-2 간격반복, 위상정렬 학습경로</td><td>Anki 연동</td></tr>
+  <tr><td>네트워크 / 시스템</td><td>배치 스케줄러 연동, 크롤러, 실행 샌드박스</td><td>SaaS 서비스</td></tr>
+</table>
+
+<h3>1.4 범위</h3>
+<table class="data">
+  <tr><th style="width:80px">구분</th><th>내용</th></tr>
+  <tr><td>포함</td><td>개념 위키, 학습 인박스, 통합 검색, 퀴즈, 간격반복 복습, 학습 지도, 자료 수집, 실습, 대시보드</td></tr>
+  <tr><td>제외</td><td>다중 사용자 계정·권한, 협업·공유, 모바일 네이티브 앱, 결제</td></tr>
+  <tr><td>전제</td><td>단일 사용자(로컬 또는 개인 서버 운영), 데이터 규모 1만 문서 이하</td></tr>
+</table>
+
+<h3>1.5 용어 정의</h3>
+<table class="data">
+  <tr><th style="width:150px">용어</th><th>정의</th></tr>
+  <tr><td>개념 (Concept)</td><td>학습 단위이자 시스템의 중심 엔티티. 본문·자료·실습·퀴즈·복습상태가 모두 여기에 연결된다.</td></tr>
+  <tr><td>인박스 항목 (Inbox Item)</td><td>아직 개념으로 승격되지 않은 원시 캡처 데이터.</td></tr>
+  <tr><td>승격 (Promotion)</td><td>인박스 항목을 정식 개념으로 전환하는 행위.</td></tr>
+  <tr><td>역색인 (Inverted Index)</td><td>단어 → 문서 목록 매핑 자료구조. 검색의 핵심.</td></tr>
+  <tr><td>간격 반복 (Spaced Repetition)</td><td>망각곡선에 따라 복습 시점을 점진적으로 늘리는 학습 기법.</td></tr>
+</table>
+
+<!-- ══════════════════ 2 ══════════════════ -->
+<h2 id="s2">2. 시스템 구성도</h2>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+    subgraph CLIENT["클라이언트"]
+        UI["React + TypeScript SPA"]
+    end
+
+    subgraph SERVER["애플리케이션 서버 · FastAPI"]
+        API["REST API Layer"]
+        subgraph ENGINE["도메인 엔진"]
+            SE["검색 엔진<br/>역색인 · BM25"]
+            RE["복습 엔진<br/>SM-2"]
+            GE["그래프 엔진<br/>위상정렬"]
+            CE["콘텐츠 엔진<br/>수집 · 생성"]
+        end
+        SCH["배치 스케줄러<br/>APScheduler"]
+    end
+
+    subgraph STORE["저장소"]
+        DB[("SQLite<br/>원문 · 메타")]
+        IDX[("역색인<br/>메모리 + 스냅샷")]
+    end
+
+    subgraph EXT["외부"]
+        LLM["LLM API"]
+        WEB["RSS · YouTube · 웹"]
+    end
+
+    UI -->|JSON over HTTP| API
+    API --> SE & RE & GE & CE
+    SCH --> RE & CE
+    SE <--> IDX
+    SE & RE & GE & CE --> DB
+    CE -.->|초안 생성| LLM
+    CE -.->|자료 수집| WEB
+</pre>
+<div class="fig-cap">그림 2-1. 시스템 전체 구성도</div>
+</div>
+
+<div class="callout">
+  <b>구성상 핵심 판단</b>
+  역색인을 DB 안에 두지 않고 <b>별도 계층</b>으로 분리했다. 검색 엔진을 직접 구현하는 것이
+  이 프로젝트의 학습 목표이므로, 색인의 생명주기(빌드·갱신·스냅샷·복구)를 스스로 관리해야 하기 때문이다.
+</div>
+
+<!-- ══════════════════ 3 ══════════════════ -->
+<h2 id="s3">3. 논리 아키텍처</h2>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+    L1["<b>Presentation</b><br/>화면 · 라우팅 · 상태관리"]
+    L2["<b>API</b><br/>요청 검증 · 직렬화 · 예외처리"]
+    L3["<b>Service</b><br/>유스케이스 조합 · 트랜잭션 경계"]
+    L4["<b>Domain Engine</b><br/>검색 · 복습 · 그래프 · 콘텐츠"]
+    L5["<b>Repository</b><br/>영속성 추상화"]
+    L6["<b>Infrastructure</b><br/>SQLite · 색인파일 · 외부 API"]
+
+    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+</pre>
+<div class="fig-cap">그림 3-1. 계층형 아키텍처</div>
+</div>
+
+<h3>3.1 계층 책임</h3>
+<table class="data">
+  <tr><th style="width:130px">계층</th><th>책임</th><th>금지 사항</th></tr>
+  <tr><td>API</td><td>HTTP 관심사만 처리. 요청/응답 스키마 정의</td><td>비즈니스 로직 포함 금지</td></tr>
+  <tr><td>Service</td><td>여러 엔진·저장소를 묶어 하나의 유스케이스 완성</td><td>HTTP 객체 직접 참조 금지</td></tr>
+  <tr><td>Domain Engine</td><td>순수 알고리즘. 입출력이 명확한 함수 집합</td><td>DB·네트워크 직접 접근 금지</td></tr>
+  <tr><td>Repository</td><td>SQL 및 색인 파일 I/O 캡슐화</td><td>도메인 규칙 판단 금지</td></tr>
+</table>
+
+<div class="callout ok">
+  <b>이 계층 분리가 중요한 이유</b>
+  도메인 엔진을 DB에서 떼어놓으면 <b>단위 테스트가 쉬워진다.</b>
+  BM25 점수 계산이나 SM-2 간격 계산은 DB 없이 값만 넣어 검증할 수 있어야 한다.
+  알고리즘을 직접 구현하는 프로젝트에서 이 테스트 용이성은 필수다.
+</div>
+
+<!-- ══════════════════ 4 ══════════════════ -->
+<h2 id="s4">4. 기술 스택</h2>
+
+<table class="data">
+  <tr><th style="width:110px">구분</th><th style="width:200px">선택</th><th>선정 근거</th></tr>
+  <tr><td rowspan="4">프론트엔드</td><td>React 18 + TypeScript</td><td>생태계·자료가 풍부하고 타입 안정성 확보</td></tr>
+  <tr><td>Vite</td><td>빠른 개발 서버, 설정 부담 최소</td></tr>
+  <tr><td>TanStack Query</td><td>서버 상태 캐싱·동기화 표준. 검색/목록 화면에 직접적 이득</td></tr>
+  <tr><td>Tailwind CSS</td><td>디자인 시스템 없이도 일관된 UI를 빠르게 구성</td></tr>
+  <tr><td rowspan="3">백엔드</td><td>Python 3.12 + FastAPI</td><td>텍스트·알고리즘 구현 가독성 최상, OpenAPI 자동 생성</td></tr>
+  <tr><td>Pydantic v2</td><td>요청/응답 스키마 검증 일원화</td></tr>
+  <tr><td>APScheduler</td><td>일일 배치 실행. 별도 인프라 불필요</td></tr>
+  <tr><td rowspan="2">저장소</td><td>SQLite + FTS 미사용</td><td>단일 파일로 운영 간편. <b>FTS를 쓰지 않는 것이 요구사항</b></td></tr>
+  <tr><td>역색인 스냅샷 (JSON/pickle)</td><td>메모리 색인을 주기적으로 디스크에 직렬화</td></tr>
+  <tr><td>시각화</td><td>React Flow · Recharts</td><td>학습 지도 그래프 및 통계 차트</td></tr>
+</table>
+
+<div class="callout warn">
+  <b>의도적 제약</b>
+  SQLite에는 FTS5 전문검색이 내장되어 있고, 이를 쓰면 검색 기능을 수십 줄로 끝낼 수 있다.
+  <b>본 프로젝트에서는 이를 금지한다.</b> 검색 엔진을 직접 만드는 것이 목적이기 때문이다.
+  단, 성능 비교 실험 목적의 참조 구현으로는 허용한다.
+</div>
+
+<!-- ══════════════════ 5 ══════════════════ -->
+<h2 id="s5">5. 데이터 모델</h2>
+
+<div class="fig">
+<pre class="mermaid">
+erDiagram
+    CONCEPT ||--o{ CONCEPT_LINK : "관계"
+    CONCEPT ||--o{ RESOURCE : "자료"
+    CONCEPT ||--o{ EXERCISE : "실습"
+    CONCEPT ||--o{ QUIZ_ITEM : "문항"
+    CONCEPT ||--|| REVIEW_STATE : "복습상태"
+    QUIZ_ITEM ||--o{ ATTEMPT : "풀이기록"
+    INBOX_ITEM }o--o| CONCEPT : "승격"
+    CONCEPT ||--o{ POSTING : "색인"
+    TERM ||--o{ POSTING : "출현"
+
+    CONCEPT {
+        int id PK
+        string title
+        string slug UK
+        string category
+        text body_md
+        string status
+        datetime created_at
+        datetime updated_at
+    }
+    CONCEPT_LINK {
+        int from_id FK
+        int to_id FK
+        string type
+    }
+    INBOX_ITEM {
+        int id PK
+        text raw_text
+        string url
+        text note
+        string status
+        json enriched
+        int promoted_concept_id FK
+        datetime created_at
+    }
+    RESOURCE {
+        int id PK
+        int concept_id FK
+        string url
+        string title
+        string type
+        json meta
+        string source
+    }
+    EXERCISE {
+        int id PK
+        int concept_id FK
+        text prompt
+        text starter_code
+        text solution
+        string lang
+    }
+    QUIZ_ITEM {
+        int id PK
+        int concept_id FK
+        string type
+        text question
+        json choices
+        text answer
+        text explanation
+        string origin
+    }
+    ATTEMPT {
+        int id PK
+        int quiz_item_id FK
+        bool is_correct
+        datetime answered_at
+        int elapsed_ms
+    }
+    REVIEW_STATE {
+        int concept_id PK
+        float ease_factor
+        int interval_days
+        date due_date
+        int repetitions
+        int lapses
+    }
+    TERM {
+        int id PK
+        string term UK
+        int doc_freq
+    }
+    POSTING {
+        int term_id FK
+        int concept_id FK
+        int tf
+        json positions
+    }
+</pre>
+<div class="fig-cap">그림 5-1. 개체 관계도 (ERD)</div>
+</div>
+
+<h3>5.1 설계 노트</h3>
+<table class="data">
+  <tr><th style="width:150px">항목</th><th>결정 내용 및 근거</th></tr>
+  <tr><td><code>concept.status</code></td><td><code>draft</code> / <code>review</code> / <code>published</code>.
+      AI 생성 초안과 사용자 확정본을 구분하기 위해 필수.</td></tr>
+  <tr><td><code>concept_link.type</code></td><td><code>prerequisite</code>(선수) / <code>related</code>(연관).
+      선수 관계만 방향성 그래프로 취급하여 위상정렬에 사용.</td></tr>
+  <tr><td><code>quiz_item.origin</code></td><td><code>ai</code> / <code>manual</code>.
+      AI 생성 문항의 정답률을 별도 추적해 품질을 감시.</td></tr>
+  <tr><td><code>posting.positions</code></td><td>단어 출현 위치 배열. 구문 검색과 검색어 하이라이트에 사용.</td></tr>
+  <tr><td>정규화 수준</td><td>3NF 기준. 단 <code>enriched</code>·<code>meta</code>·<code>choices</code>는
+      스키마 변동이 잦아 JSON 컬럼으로 유연성 확보.</td></tr>
+</table>
+
+<h3>5.2 사이클 방지 제약</h3>
+<p><code>concept_link</code>의 <code>prerequisite</code> 관계는 <b>반드시 비순환(DAG)</b>이어야 한다.
+순환이 생기면 학습 경로 계산이 불가능해진다. 따라서 링크 생성 시점에 DFS 기반 순환 검사를 수행하고,
+순환이 감지되면 저장을 거부한다.</p>
+
+<!-- ══════════════════ 6 ══════════════════ -->
+<h2 id="s6">6. 핵심 엔진 설계</h2>
+
+<h3>6.1 검색 엔진 <span class="tag core">CORE</span></h3>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart LR
+    A["원문<br/>body_md"] --> B["전처리<br/>마크다운 제거<br/>소문자화<br/>정규화"]
+    B --> C["토크나이저<br/>한글 · 영문 분기"]
+    C --> D["불용어 제거<br/>어간 처리"]
+    D --> E["역색인 구축<br/>term → postings"]
+    E --> F[("색인 저장소")]
+
+    Q["검색어"] --> C2["동일 토크나이저"]
+    C2 --> G["후보 문서 추출<br/>postings 교집합"]
+    F --> G
+    G --> H["BM25 점수 계산"]
+    H --> I["정렬 · 하이라이트"]
+    I --> J["결과 반환"]
+</pre>
+<div class="fig-cap">그림 6-1. 색인 및 검색 파이프라인</div>
+</div>
+
+<h4>토크나이저 설계</h4>
+<p>한글과 영문이 혼용된 CS 문서를 다루므로 문자 종류에 따라 분기한다.</p>
+<table class="data">
+  <tr><th style="width:110px">입력 유형</th><th>처리 방식</th><th>예시</th></tr>
+  <tr><td>영문·숫자</td><td>공백/기호 분리 후 소문자화, 간단한 어간 처리</td><td><code>Reverse Proxy</code> → <code>reverse</code>, <code>proxy</code></td></tr>
+  <tr><td>한글</td><td>1단계: 어절 단위 + 조사 제거 규칙<br>2단계: N-gram 보조 색인</td><td><code>리버스프록시는</code> → <code>리버스프록시</code></td></tr>
+  <tr><td>혼합어</td><td>문자 종류 전환 지점에서 분할</td><td><code>nginx서버</code> → <code>nginx</code>, <code>서버</code></td></tr>
+</table>
+
+<div class="callout warn">
+  <b>한글 처리 난이도</b>
+  형태소 분석기를 쓰지 않고 조사 제거 + N-gram으로 시작한다. 정확도는 떨어지지만
+  <b>왜 형태소 분석이 필요한지를 몸으로 이해하는 것</b>이 이 단계의 목적이다.
+  이후 개선 과제로 남긴다.
+</div>
+
+<h4>BM25 랭킹</h4>
+<div class="formula">
+score(D,Q) = Σ IDF(qᵢ) · ( f(qᵢ,D) · (k₁+1) ) / ( f(qᵢ,D) + k₁ · (1 − b + b · |D|/avgdl) )
+</div>
+<table class="data">
+  <tr><th style="width:90px">파라미터</th><th>의미</th><th>초기값</th></tr>
+  <tr><td>k₁</td><td>단어 빈도 포화 조절. 클수록 빈도 영향 증가</td><td>1.5</td></tr>
+  <tr><td>b</td><td>문서 길이 정규화 강도</td><td>0.75</td></tr>
+  <tr><td>IDF</td><td>희귀 단어 가중치</td><td>log((N−df+0.5)/(df+0.5)+1)</td></tr>
+</table>
+<p>구현 순서는 <b>TF-IDF → BM25</b>. 먼저 단순 버전을 만들어 결과를 본 뒤,
+길이 정규화가 왜 필요한지 체감한 상태에서 BM25로 넘어간다.</p>
+
+<h4>색인 갱신 전략</h4>
+<table class="data">
+  <tr><th style="width:130px">시점</th><th>동작</th></tr>
+  <tr><td>개념 생성/수정</td><td>해당 문서만 증분 갱신 (기존 posting 제거 후 재삽입)</td></tr>
+  <tr><td>서버 시작</td><td>스냅샷 파일 로드. 없으면 전체 재색인</td></tr>
+  <tr><td>일일 배치</td><td>스냅샷 저장 + 무결성 검증</td></tr>
+</table>
+
+<h3>6.2 복습 엔진 <span class="tag core">CORE</span></h3>
+
+<div class="fig">
+<pre class="mermaid">
+stateDiagram-v2
+    [*] --> 신규: 개념 승격
+    신규 --> 학습중: 첫 학습 완료
+    학습중 --> 복습대기: interval 경과
+    복습대기 --> 학습중: 정답 · q>=3
+    복습대기 --> 재학습: 오답 · q<3
+    재학습 --> 학습중: 재학습 완료
+    학습중 --> 정착: repetitions>=5 & ease>=2.5
+    정착 --> 복습대기: 장기 interval 경과
+    정착 --> [*]: 아카이브
+</pre>
+<div class="fig-cap">그림 6-2. 복습 상태 전이도</div>
+</div>
+
+<h4>SM-2 알고리즘</h4>
+<pre><code>입력: quality q (0~5), 현재 ease_factor EF, interval I, repetitions n
+
+if q < 3:
+    n = 0
+    I = 1                      # 처음부터 다시
+    lapses += 1
+else:
+    if   n == 0: I = 1
+    elif n == 1: I = 6
+    else:        I = round(I * EF)
+    n += 1
+
+EF = EF + (0.1 - (5-q) * (0.08 + (5-q) * 0.02))
+EF = max(1.3, EF)              # 하한 고정
+
+due_date = today + I days</code></pre>
+
+<p><code>quality</code> 값은 퀴즈 정답 여부와 응답 시간을 조합해 산출한다.</p>
+<table class="data">
+  <tr><th>조건</th><th>quality</th></tr>
+  <tr><td>정답 + 빠른 응답 (5초 이내)</td><td>5</td></tr>
+  <tr><td>정답 + 보통</td><td>4</td></tr>
+  <tr><td>정답 + 오래 걸림 (20초 초과)</td><td>3</td></tr>
+  <tr><td>오답 + 근접</td><td>2</td></tr>
+  <tr><td>오답</td><td>1</td></tr>
+  <tr><td>전혀 모름 (건너뛰기)</td><td>0</td></tr>
+</table>
+
+<h3>6.3 그래프 엔진 <span class="tag core">CORE</span></h3>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart LR
+    A["목표 개념 지정<br/>예: BM25"] --> B["역방향 DFS<br/>선수 개념 수집"]
+    B --> C["부분 그래프 추출"]
+    C --> D["위상정렬<br/>Kahn's Algorithm"]
+    D --> E["숙련도 필터<br/>이미 정착된 개념 제외"]
+    E --> F["학습 경로 출력<br/>순서가 보장된 목록"]
+</pre>
+<div class="fig-cap">그림 6-3. 학습 경로 계산 흐름</div>
+</div>
+
+<p>예를 들어 <code>BM25</code>를 목표로 지정하면 다음과 같은 경로가 계산된다.</p>
+<pre><code>역색인 → 토큰화 → TF-IDF → 문서길이 정규화 → BM25</code></pre>
+<p>이미 <code>정착</code> 상태인 개념은 경로에서 제외되어, 실제로 <b>지금 필요한 것만</b> 남는다.</p>
+
+<h3>6.4 콘텐츠 엔진</h3>
+<table class="data">
+  <tr><th style="width:120px">기능</th><th>처리</th><th>실행 시점</th></tr>
+  <tr><td>URL 메타 수집</td><td>OG 태그 파싱 → 제목·설명·썸네일 추출</td><td>인박스 등록 직후 (비동기)</td></tr>
+  <tr><td>초안 생성</td><td>LLM 호출 → 개념 본문 + 퀴즈 3~5문항 생성</td><td>승격 요청 시</td></tr>
+  <tr><td>자료 수집</td><td>RSS·YouTube 조회 → 키워드 매칭 → 개념 연결</td><td>일일 배치</td></tr>
+  <tr><td>유사 개념 추천</td><td>기존 색인으로 검색 → 상위 결과 제시</td><td>인박스 분류 시</td></tr>
+</table>
+
+<!-- ══════════════════ 7 ══════════════════ -->
+<h2 id="s7">7. 주요 시퀀스</h2>
+
+<h3>7.1 인박스 캡처 및 승격</h3>
+<div class="fig">
+<pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor U as 사용자
+    participant FE as React
+    participant API as FastAPI
+    participant CE as 콘텐츠 엔진
+    participant SE as 검색 엔진
+    participant DB as SQLite
+
+    U->>FE: 주제 또는 URL 입력
+    FE->>API: POST /inbox
+    API->>DB: inbox_item 저장 (status=inbox)
+    API-->>FE: 201 Created
+    Note over FE,U: 즉시 응답 — 마찰 최소화
+
+    API->>CE: 비동기 보강 작업 등록
+    CE->>CE: OG 태그 파싱 · 키워드 추출
+    CE->>SE: 유사 개념 검색
+    SE-->>CE: 후보 개념 목록
+    CE->>DB: enriched 갱신 (status=triaged)
+
+    U->>FE: 승격 버튼 클릭
+    FE->>API: POST /inbox/{id}/promote
+    API->>CE: 본문 초안 + 퀴즈 생성 요청
+    CE-->>API: 초안 데이터
+    API->>DB: concept 생성 (status=draft)
+    API->>DB: review_state 초기화
+    API->>SE: 색인 갱신
+    API-->>FE: 개념 상세로 이동
+    Note over U: 사용자가 초안 검수 후 published 전환
+</pre>
+<div class="fig-cap">그림 7-1. 인박스 캡처 → 개념 승격 시퀀스</div>
+</div>
+
+<h3>7.2 검색 요청</h3>
+<div class="fig">
+<pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor U as 사용자
+    participant FE as React
+    participant API as FastAPI
+    participant SE as 검색 엔진
+    participant IDX as 역색인
+    participant DB as SQLite
+
+    U->>FE: 검색어 입력
+    FE->>API: GET /search?q=...
+    API->>SE: search(query)
+    SE->>SE: 질의 토큰화
+    SE->>IDX: postings 조회
+    IDX-->>SE: 후보 문서 ID 집합
+    SE->>SE: BM25 점수 계산 · 정렬
+    SE->>DB: 상위 N개 메타 조회
+    DB-->>SE: 제목 · 카테고리 · 요약
+    SE->>SE: 스니펫 추출 · 하이라이트
+    SE-->>API: 결과 목록 + 점수
+    API-->>FE: 200 OK
+    FE->>U: 결과 렌더링
+</pre>
+<div class="fig-cap">그림 7-2. 검색 처리 시퀀스</div>
+</div>
+
+<h3>7.3 일일 배치</h3>
+<div class="fig">
+<pre class="mermaid">
+sequenceDiagram
+    autonumber
+    participant SCH as 스케줄러
+    participant RE as 복습 엔진
+    participant CE as 콘텐츠 엔진
+    participant SE as 검색 엔진
+    participant DB as SQLite
+
+    Note over SCH: 매일 06:00 실행
+    SCH->>RE: 오늘 due 개념 조회
+    RE->>DB: due_date <= today
+    DB-->>RE: 복습 대상 목록
+
+    SCH->>RE: 약점 영역 진단
+    RE->>DB: 최근 attempt 집계
+    DB-->>RE: 카테고리별 정답률
+    RE->>RE: 정답률 하위 영역 선정
+
+    SCH->>CE: 신규 자료 수집
+    CE->>CE: RSS · YouTube 크롤링
+    CE->>SE: 키워드로 관련 개념 매칭
+    CE->>DB: resource 저장
+
+    SCH->>DB: 미처리 인박스 조회 (7일 경과)
+    SCH->>DB: daily_brief 저장
+    SCH->>SE: 색인 스냅샷 저장
+    Note over SCH: 사용자 접속 시 즉시 표시
+</pre>
+<div class="fig-cap">그림 7-3. 일일 배치 시퀀스</div>
+</div>
+
+<!-- ══════════════════ 8 ══════════════════ -->
+<h2 id="s8">8. API 설계 원칙</h2>
+
+<h3>8.1 규칙</h3>
+<ul>
+  <li>리소스 중심 URL, 동작은 HTTP 메서드로 표현</li>
+  <li>상태 변경을 유발하는 특수 동작만 하위 경로 사용 (<code>/promote</code>, <code>/answer</code>)</li>
+  <li>목록 응답은 <code>{ items, total, page }</code> 형태로 통일</li>
+  <li>오류 응답은 <code>{ code, message, detail }</code> 형태로 통일</li>
+  <li>모든 스키마는 Pydantic 모델로 정의하여 OpenAPI 자동 생성</li>
+</ul>
+
+<h3>8.2 주요 엔드포인트</h3>
+<table class="data">
+  <tr><th style="width:70px">메서드</th><th style="width:250px">경로</th><th>설명</th><th style="width:90px">Phase</th></tr>
+  <tr><td>GET</td><td><code>/api/concepts</code></td><td>개념 목록 (카테고리·상태 필터)</td><td>1</td></tr>
+  <tr><td>POST</td><td><code>/api/concepts</code></td><td>개념 생성</td><td>1</td></tr>
+  <tr><td>GET</td><td><code>/api/concepts/{id}</code></td><td>개념 상세 (자료·실습·퀴즈 포함)</td><td>1</td></tr>
+  <tr><td>PATCH</td><td><code>/api/concepts/{id}</code></td><td>개념 수정</td><td>1</td></tr>
+  <tr><td>POST</td><td><code>/api/inbox</code></td><td>인박스 등록</td><td>2</td></tr>
+  <tr><td>GET</td><td><code>/api/inbox</code></td><td>인박스 목록 (상태 필터)</td><td>2</td></tr>
+  <tr><td>POST</td><td><code>/api/inbox/{id}/promote</code></td><td>개념으로 승격</td><td>2</td></tr>
+  <tr><td>GET</td><td><code>/api/search</code></td><td>통합 검색</td><td>3</td></tr>
+  <tr><td>POST</td><td><code>/api/index/rebuild</code></td><td>색인 전체 재구축</td><td>3</td></tr>
+  <tr><td>GET</td><td><code>/api/review/due</code></td><td>오늘 복습 대상</td><td>4</td></tr>
+  <tr><td>POST</td><td><code>/api/quiz/{id}/answer</code></td><td>답안 제출 · 채점 · SM-2 갱신</td><td>4</td></tr>
+  <tr><td>GET</td><td><code>/api/daily</code></td><td>오늘의 학습 카드</td><td>4</td></tr>
+  <tr><td>GET</td><td><code>/api/graph</code></td><td>개념 그래프 전체</td><td>5</td></tr>
+  <tr><td>GET</td><td><code>/api/graph/path/{id}</code></td><td>목표까지의 학습 경로</td><td>5</td></tr>
+  <tr><td>GET</td><td><code>/api/stats</code></td><td>대시보드 통계</td><td>6</td></tr>
+</table>
+
+<!-- ══════════════════ 9 ══════════════════ -->
+<h2 id="s9">9. 비기능 요구사항</h2>
+
+<table class="data">
+  <tr><th style="width:120px">항목</th><th style="width:180px">목표</th><th>측정 및 검증 방법</th></tr>
+  <tr><td>검색 응답</td><td>1만 문서 기준 200ms 이내</td><td>부하 스크립트로 p95 측정</td></tr>
+  <tr><td>인박스 등록</td><td>100ms 이내 응답</td><td>보강 작업을 비동기 분리하여 보장</td></tr>
+  <tr><td>색인 재구축</td><td>1만 문서 30초 이내</td><td>배치 로그 기록</td></tr>
+  <tr><td>데이터 보존</td><td>일 1회 백업, 7세대 보관</td><td>배치에서 DB 파일 복사</td></tr>
+  <tr><td>테스트 커버리지</td><td>도메인 엔진 80% 이상</td><td>pytest + coverage</td></tr>
+  <tr><td>알고리즘 검증</td><td>BM25·SM-2 단위 테스트 필수</td><td>알려진 입출력 케이스로 검증</td></tr>
+  <tr><td>실습 실행</td><td>타임아웃 5초, 메모리 제한</td><td>서브프로세스 격리 · 리소스 제한</td></tr>
+</table>
+
+<!-- ══════════════════ 10 ══════════════════ -->
+<h2 id="s10">10. 리스크 및 대응</h2>
+
+<table class="data">
+  <tr><th style="width:40px">ID</th><th style="width:200px">리스크</th><th style="width:60px">영향</th><th>대응 방안</th></tr>
+  <tr><td>R-01</td><td>한글 토크나이징 정확도 부족으로 검색 품질 저하</td><td>높음</td>
+      <td>N-gram 보조 색인 병행. 형태소 분석기 도입은 개선 과제로 분리하고, 이 격차 자체를 학습 소재로 활용</td></tr>
+  <tr><td>R-02</td><td>범위 과다로 완주 실패</td><td>높음</td>
+      <td>Phase 3(검색 완성)을 1차 릴리스로 확정. 이후는 실사용 피드백 기반으로 선별 추가</td></tr>
+  <tr><td>R-03</td><td>AI 생성 콘텐츠 품질 저하 및 오정보 축적</td><td>중간</td>
+      <td>생성물은 항상 <code>draft</code>로만 진입. 사용자 검수 없이는 검색 노출 및 복습 진입 차단</td></tr>
+  <tr><td>R-04</td><td>메모리 색인이 데이터 증가에 따라 한계 도달</td><td>낮음</td>
+      <td>단일 사용자 기준 1만 문서까지는 문제 없음. 초과 시 디스크 기반 세그먼트 구조로 전환</td></tr>
+  <tr><td>R-05</td><td>실습 코드 실행이 시스템에 영향</td><td>중간</td>
+      <td>Docker 컨테이너 격리 + 네트워크 차단 + 리소스 제한. Phase 6까지 연기하여 초기 부담 제거</td></tr>
+  <tr><td>R-06</td><td>인박스만 쌓이고 승격되지 않아 방치</td><td>중간</td>
+      <td>7일 경과 항목을 일일 배치에서 리마인드. 인박스 적체 수를 대시보드 지표로 노출</td></tr>
+</table>
+
+<div class="callout">
+  <b>가장 경계할 리스크는 R-02</b>
+  개인 학습 프로젝트가 실패하는 가장 흔한 이유는 기술적 난이도가 아니라 <b>범위 과다</b>다.
+  Phase 3까지만 완성해도 "검색되는 개인 위키"라는 완결된 제품이 된다.
+  그 지점에서 한 번 멈추고 실제로 써본 뒤 다음을 정한다.
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad:true,
+  theme:'base',
+  themeVariables:{
+    primaryColor:'#eaf0ff', primaryTextColor:'#1a1d24', primaryBorderColor:'#2f5bd7',
+    lineColor:'#8892a4', secondaryColor:'#f6f8fb', tertiaryColor:'#ffffff',
+    fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Apple SD Gothic Neo,Noto Sans KR,sans-serif',
+    fontSize:'13px'
+  },
+  flowchart:{curve:'basis',padding:14},
+  sequence:{actorMargin:44,noteMargin:10,messageMargin:34}
+});
+</script>
+</div>
+</body>
+</html>

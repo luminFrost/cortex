@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<!--
+ ══════════════════════════════════════════════════════════════════════
+  산출물 표준 템플릿  ·  Cortex 프로젝트
+  ──────────────────────────────────────────────────────────────────────
+  사용법
+   1) 이 파일을 복사해 NN_문서명.html 로 저장
+   2) <title>, doc-kicker, h1, doc-sub, meta 표를 교체
+   3) 아래 "컴포넌트 예시" 구역을 참고해 본문 작성 후 예시는 삭제
+   4) 00_프로젝트대시보드.html 의 PROJECT.docs 배열에 문서 등록
+
+  규칙
+   · 문서 ID 체계 : DOC-NN-XX  (SD 설계 / FS 기능 / UI 화면 / API / DB / QA)
+   · 모든 다이어그램은 pre.mermaid 블록으로 작성하고 하단에 그림 번호 캡션을 단다
+   · 표는 class="data", 강조 박스는 class="callout"
+   · 색상·폰트는 :root 변수만 사용하고 임의 색상 금지
+ ══════════════════════════════════════════════════════════════════════
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문서명 — CS 학습 플랫폼</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+:root{
+  --ink:#1a1d24; --ink2:#4a5261; --line:#dfe3ea; --bg:#ffffff;
+  --soft:#f6f8fb; --accent:#2f5bd7; --accent-soft:#eaf0ff;
+  --warn:#b5651d; --warn-soft:#fdf3e7; --ok:#1f7a4d; --ok-soft:#e9f6ef;
+  --danger:#c0392b; --danger-soft:#fdeeec;
+  --wf-line:#b9c0cc; --wf-fill:#f0f2f6; --wf-text:#7a8494;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  line-height:1.75;font-size:15px}
+.wrap{max-width:1000px;margin:0 auto;padding:48px 32px 96px}
+
+/* ── 문서 헤더 ── */
+.doc-head{border-bottom:3px solid var(--ink);padding-bottom:20px;margin-bottom:8px}
+.doc-kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase}
+h1{font-size:32px;margin:8px 0 4px;letter-spacing:-.02em}
+.doc-sub{color:var(--ink2);font-size:15px;margin:0}
+table.meta{width:100%;border-collapse:collapse;margin:24px 0 48px;font-size:13.5px}
+table.meta td{border:1px solid var(--line);padding:9px 14px}
+table.meta td:nth-child(odd){background:var(--soft);font-weight:600;width:110px;color:var(--ink2)}
+
+/* ── 제목 ── */
+h2{font-size:22px;margin:56px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--line);letter-spacing:-.01em}
+h3{font-size:17px;margin:34px 0 12px}
+h4{font-size:15px;margin:22px 0 8px;color:var(--ink2)}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:22px}
+li{margin:5px 0}
+
+/* ── 표 ── */
+table.data{width:100%;border-collapse:collapse;margin:18px 0;font-size:13px}
+table.data th{background:var(--ink);color:#fff;padding:10px 12px;text-align:left;font-weight:600}
+table.data td{border:1px solid var(--line);padding:9px 12px;vertical-align:top}
+table.data tr:nth-child(even) td{background:var(--soft)}
+
+/* ── 코드 ── */
+code{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12.5px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:#171a21;color:#e6e9ef;padding:18px 20px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;border:none;color:inherit;padding:0}
+.formula{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:14px 0;
+  font-family:ui-monospace,Menlo,monospace;font-size:13.5px;text-align:center}
+
+/* ── 그림 ── */
+.fig{border:1px solid var(--line);border-radius:10px;padding:24px;margin:22px 0;background:#fff;overflow-x:auto}
+.fig-cap{font-size:12.5px;color:var(--ink2);margin-top:14px;text-align:center;font-weight:600}
+.mermaid{display:flex;justify-content:center}
+
+/* ── 강조 박스 ── */
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;margin:20px 0;
+  border-radius:0 8px 8px 0;font-size:14px}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.callout b{display:block;margin-bottom:4px}
+
+/* ── 배지 ── */
+.pri{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.M{background:#ffe4e4;color:#c0392b} .S{background:#fff2dd;color:#b5651d}
+.C{background:#e6f0ff;color:#2f5bd7} .W{background:#eceff3;color:#6b7382}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;
+  background:var(--accent-soft);color:var(--accent)}
+.tag.core{background:#ffe9e9;color:#c0392b}
+
+/* ── 명세 블록 ── */
+.spec{border:1px solid var(--line);border-radius:10px;margin:26px 0;overflow:hidden}
+.spec-hd{background:var(--ink);color:#fff;padding:11px 18px;font-weight:700;font-size:14.5px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px}
+.spec-hd .id{font-family:ui-monospace,Menlo,monospace;font-size:12px;opacity:.75}
+.spec-bd{padding:4px 18px 16px}
+.spec-bd table{width:100%;border-collapse:collapse;font-size:13.5px}
+.spec-bd table td{border-bottom:1px solid var(--line);padding:9px 4px;vertical-align:top}
+.spec-bd table td:first-child{width:100px;font-weight:600;color:var(--ink2)}
+.spec-bd table tr:last-child td{border-bottom:none}
+.gwt{background:var(--soft);border-radius:6px;padding:10px 14px;margin:7px 0;font-size:13px}
+.gwt b{display:inline;color:var(--accent);font-weight:700;margin-right:6px}
+
+/* ── 목차 ── */
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:20px 26px}
+.toc ol{margin:6px 0;padding-left:20px;font-size:14px;columns:2;column-gap:40px}
+.toc a{color:var(--ink2);text-decoration:none}
+.toc a:hover{color:var(--accent);text-decoration:underline}
+
+/* ── 와이어프레임 ── */
+.wf{border:1px solid var(--wf-line);border-radius:8px;background:#fdfdfe;margin:18px 0;overflow:hidden;
+  font-size:12px;color:var(--wf-text)}
+.wf-bar{background:#e7eaef;border-bottom:1px solid var(--wf-line);padding:7px 12px;display:flex;gap:8px;
+  align-items:center;font-size:11px;font-weight:700;color:#5b6472;letter-spacing:.04em}
+.wf-dot{width:9px;height:9px;border-radius:50%;background:#cbd2dc}
+.wf-body{display:flex;min-height:260px}
+.wf-nav{width:150px;border-right:1px dashed var(--wf-line);padding:12px 10px;background:#f7f8fa;flex-shrink:0}
+.wf-main{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.wf-side{width:180px;border-left:1px dashed var(--wf-line);padding:12px 10px;background:#fafbfc;flex-shrink:0;
+  display:flex;flex-direction:column;gap:8px}
+.b{border:1px dashed var(--wf-line);border-radius:5px;background:var(--wf-fill);padding:9px 11px;
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:34px;line-height:1.4}
+.b.solid{border-style:solid;background:#fff}
+.b.hl{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.b.tall{min-height:80px} .b.xtall{min-height:130px}
+.b.lft{justify-content:flex-start;text-align:left}
+.b.sm{font-size:11px;min-height:26px;padding:5px 9px}
+.row{display:flex;gap:10px} .row>*{flex:1;min-width:0}
+.col{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.navitem{padding:6px 9px;border-radius:5px;font-size:11.5px;margin-bottom:3px;border:1px dashed transparent}
+.navitem.on{background:var(--accent-soft);color:var(--accent);font-weight:700;border-color:var(--accent)}
+.navitem.plain{border-color:var(--wf-line);background:var(--wf-fill)}
+.anno{display:inline-block;background:var(--accent);color:#fff;border-radius:50%;width:17px;height:17px;
+  font-size:10.5px;line-height:17px;text-align:center;font-weight:700;margin-right:5px;flex-shrink:0}
+.scr{border:1px solid var(--line);border-radius:10px;margin:30px 0;overflow:hidden}
+.scr-hd{background:var(--ink);color:#fff;padding:11px 18px;font-weight:700;font-size:14.5px;
+  display:flex;justify-content:space-between;gap:12px;align-items:center}
+.scr-hd .id{font-family:ui-monospace,Menlo,monospace;font-size:12px;opacity:.75}
+.scr-bd{padding:16px 18px}
+
+@media print{.wrap{padding:0}h2{page-break-after:avoid}.fig,.spec,.scr{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══════════ 문서 헤더 ══════════ -->
+<div class="doc-head">
+  <div class="doc-kicker">Document NN · English Title</div>
+  <h1>문서명</h1>
+  <p class="doc-sub">개인용 CS 학습 플랫폼 (가칭 <b>Cortex</b>)</p>
+</div>
+
+<table class="meta">
+  <tr><td>문서 ID</td><td>DOC-NN-XX</td><td>버전</td><td>v1.0</td></tr>
+  <tr><td>작성일</td><td>YYYY-MM-DD</td><td>상태</td><td>초안 검토 요청</td></tr>
+  <tr><td>작성자</td><td>SOO</td><td>분류</td><td>산출물 분류</td></tr>
+  <tr><td>관련 문서</td><td colspan="3">DOC-00-HUB 대시보드 · (관련 문서 나열)</td></tr>
+</table>
+
+<div class="toc">
+  <b>목차</b>
+  <ol>
+    <li><a href="#s1">섹션 1</a></li>
+    <li><a href="#s2">섹션 2</a></li>
+  </ol>
+</div>
+
+<!-- ══════════ 본문 시작 ══════════ -->
+<h2 id="s1">1. 섹션 제목</h2>
+<p>본문 내용.</p>
+
+<!-- ────── 컴포넌트 예시 · 작성 후 이 구역 전체 삭제 ────── -->
+
+<h3>표</h3>
+<table class="data">
+  <tr><th style="width:110px">항목</th><th>설명</th></tr>
+  <tr><td>A</td><td>내용</td></tr>
+  <tr><td>B</td><td>내용</td></tr>
+</table>
+
+<h3>다이어그램</h3>
+<div class="fig">
+<pre class="mermaid">
+flowchart LR
+    A["시작"] --> B["처리"] --> C["끝"]
+</pre>
+<div class="fig-cap">그림 1-1. 다이어그램 제목</div>
+</div>
+
+<h3>강조 박스</h3>
+<div class="callout"><b>일반</b>판단 근거나 핵심 요약.</div>
+<div class="callout ok"><b>긍정</b>잘 동작하는 이유, 확정된 사항.</div>
+<div class="callout warn"><b>주의</b>의도적 제약, 리스크, 결정 유보 사항.</div>
+
+<h3>기능·화면 명세 블록</h3>
+<div class="spec">
+  <div class="spec-hd"><span>명세 제목</span><span class="id">ID · 우선순위 · Phase</span></div>
+  <div class="spec-bd">
+    <table>
+      <tr><td>목적</td><td>왜 필요한가</td></tr>
+      <tr><td>입력</td><td>무엇을 받는가</td></tr>
+      <tr><td>처리</td><td>어떻게 처리하는가</td></tr>
+      <tr><td>출력</td><td>무엇을 반환하는가</td></tr>
+      <tr><td>예외</td><td>실패 시 동작</td></tr>
+      <tr><td>인수조건</td><td>
+        <div class="gwt"><b>Given</b> 전제<br><b>When</b> 행위<br><b>Then</b> 검증 가능한 결과</div>
+      </td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>우선순위 배지</h3>
+<p><span class="pri M">M</span> Must &nbsp; <span class="pri S">S</span> Should &nbsp;
+   <span class="pri C">C</span> Could &nbsp; <span class="pri W">W</span> Won't &nbsp;
+   <span class="tag core">CORE</span> 핵심 CS 구간</p>
+
+<!-- ────── 예시 구역 끝 ────── -->
+
+<script>
+mermaid.initialize({
+  startOnLoad:true, theme:'base',
+  themeVariables:{
+    primaryColor:'#eaf0ff', primaryTextColor:'#1a1d24', primaryBorderColor:'#2f5bd7',
+    lineColor:'#8892a4', secondaryColor:'#f6f8fb', tertiaryColor:'#ffffff',
+    fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Apple SD Gothic Neo,Noto Sans KR,sans-serif',
+    fontSize:'13px'
+  },
+  flowchart:{curve:'basis',padding:14},
+  sequence:{actorMargin:44,noteMargin:10,messageMargin:34}
+});
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피처 개발 명세 Phase 1 — CS 학습 플랫폼</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+:root{
+  --ink:#1a1d24; --ink2:#4a5261; --line:#dfe3ea; --bg:#ffffff;
+  --soft:#f6f8fb; --accent:#2f5bd7; --accent-soft:#eaf0ff;
+  --warn:#b5651d; --warn-soft:#fdf3e7; --ok:#1f7a4d; --ok-soft:#e9f6ef;
+  --danger:#c0392b; --danger-soft:#fdeeec;
+  --wf-line:#b9c0cc; --wf-fill:#f0f2f6; --wf-text:#7a8494;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  line-height:1.75;font-size:15px}
+.wrap{max-width:1000px;margin:0 auto;padding:48px 32px 96px}
+.doc-head{border-bottom:3px solid var(--ink);padding-bottom:20px;margin-bottom:8px}
+.doc-kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase}
+h1{font-size:32px;margin:8px 0 4px;letter-spacing:-.02em}
+.doc-sub{color:var(--ink2);font-size:15px;margin:0}
+table.meta{width:100%;border-collapse:collapse;margin:24px 0 48px;font-size:13.5px}
+table.meta td{border:1px solid var(--line);padding:9px 14px}
+table.meta td:nth-child(odd){background:var(--soft);font-weight:600;width:110px;color:var(--ink2)}
+h2{font-size:22px;margin:56px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--line);letter-spacing:-.01em}
+h3{font-size:16.5px;margin:30px 0 10px}
+h4{font-size:14px;margin:20px 0 7px;color:var(--ink2);letter-spacing:.02em;text-transform:uppercase;font-weight:700}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:22px}
+li{margin:5px 0}
+table.data{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+table.data th{background:var(--ink);color:#fff;padding:9px 11px;text-align:left;font-weight:600}
+table.data td{border:1px solid var(--line);padding:8px 11px;vertical-align:top}
+table.data tr:nth-child(even) td{background:var(--soft)}
+code{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12.5px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:#171a21;color:#e6e9ef;padding:16px 18px;border-radius:8px;overflow-x:auto;
+  font-size:12.5px;line-height:1.65;margin:12px 0}
+pre code{background:none;border:none;color:inherit;padding:0}
+.fig{border:1px solid var(--line);border-radius:10px;padding:22px;margin:20px 0;background:#fff;overflow-x:auto}
+.fig-cap{font-size:12.5px;color:var(--ink2);margin-top:12px;text-align:center;font-weight:600}
+.mermaid{display:flex;justify-content:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:13px 17px;margin:18px 0;
+  border-radius:0 8px 8px 0;font-size:13.5px}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.callout b{display:block;margin-bottom:3px}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:20px 26px}
+.toc ol{margin:6px 0;padding-left:20px;font-size:14px;columns:2;column-gap:40px}
+.toc a{color:var(--ink2);text-decoration:none}
+.toc a:hover{color:var(--accent);text-decoration:underline}
+
+/* 피처 블록 */
+.feat{border:1px solid var(--line);border-radius:12px;margin:34px 0;overflow:hidden}
+.feat-hd{background:var(--ink);color:#fff;padding:14px 20px}
+.feat-hd .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.feat-hd b{font-size:17px}
+.feat-hd .id{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;opacity:.7}
+.feat-hd .meta{font-size:11.5px;opacity:.72;margin-top:4px}
+.feat-bd{padding:6px 20px 20px}
+.feat-bd h4:first-child{margin-top:14px}
+
+/* 체크리스트 */
+.steps{counter-reset:st;margin:10px 0;padding:0;list-style:none}
+.steps li{counter-increment:st;position:relative;padding:7px 0 7px 34px;font-size:13.5px;
+  border-bottom:1px dashed var(--line)}
+.steps li:last-child{border-bottom:none}
+.steps li::before{content:counter(st);position:absolute;left:0;top:8px;width:21px;height:21px;
+  background:var(--accent-soft);color:var(--accent);border-radius:6px;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center}
+.dod{background:var(--ok-soft);border:1px solid #bde5d1;border-radius:8px;padding:12px 16px;margin:12px 0}
+.dod div{font-size:13.5px;padding:3px 0 3px 24px;position:relative}
+.dod div::before{content:"✓";position:absolute;left:2px;color:var(--ok);font-weight:800}
+.dod b{color:var(--ok);font-size:12px;letter-spacing:.04em;display:block;margin-bottom:5px}
+.learn{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:0 8px 8px 0;
+  padding:12px 16px;margin:12px 0;font-size:13.5px}
+.learn b{display:block;color:var(--warn);margin-bottom:3px;font-size:12px;letter-spacing:.04em}
+
+/* 와이어프레임 */
+.wf{border:1px solid var(--wf-line);border-radius:8px;background:#fdfdfe;margin:14px 0;overflow:hidden;
+  font-size:12px;color:var(--wf-text)}
+.wf-bar{background:#e7eaef;border-bottom:1px solid var(--wf-line);padding:6px 12px;font-size:10.5px;
+  font-weight:700;color:#5b6472;letter-spacing:.04em}
+.wf-body{display:flex;min-height:190px}
+.wf-nav{width:130px;border-right:1px dashed var(--wf-line);padding:10px 9px;background:#f7f8fa;flex-shrink:0}
+.wf-main{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.wf-side{width:150px;border-left:1px dashed var(--wf-line);padding:10px 9px;background:#fafbfc;
+  flex-shrink:0;display:flex;flex-direction:column;gap:7px}
+.b{border:1px dashed var(--wf-line);border-radius:5px;background:var(--wf-fill);padding:8px 10px;
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:30px;line-height:1.4}
+.b.solid{border-style:solid;background:#fff}
+.b.hl{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.b.tall{min-height:70px} .b.lft{justify-content:flex-start;text-align:left}
+.b.sm{font-size:10.5px;min-height:24px;padding:4px 8px}
+.row{display:flex;gap:8px} .row>*{flex:1;min-width:0}
+.navitem{padding:5px 8px;border-radius:5px;font-size:11px;margin-bottom:3px;border:1px dashed transparent}
+.navitem.on{background:var(--accent-soft);color:var(--accent);font-weight:700;border-color:var(--accent)}
+.navitem.plain{border-color:var(--wf-line);background:var(--wf-fill)}
+.method{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;
+  padding:1px 7px;border-radius:4px;margin-right:6px}
+.m-get{background:#e6f0ff;color:#2f5bd7} .m-post{background:#e9f6ef;color:#1f7a4d}
+.m-patch{background:#fff2dd;color:#b5651d} .m-del{background:#fdeeec;color:#c0392b}
+@media print{.wrap{padding:0}h2{page-break-after:avoid}.feat,.fig{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="doc-head">
+  <div class="doc-kicker">Document 05 · Feature Development Spec</div>
+  <h1>피처 개발 명세 — Phase 1</h1>
+  <p class="doc-sub">개인용 CS 학습 플랫폼 (가칭 <b>Cortex</b>) · 기반 구축 단계</p>
+</div>
+
+<table class="meta">
+  <tr><td>문서 ID</td><td>DOC-05-FEAT</td><td>버전</td><td>v1.0</td></tr>
+  <tr><td>작성일</td><td>2026-08-11</td><td>상태</td><td>개발 착수 대기</td></tr>
+  <tr><td>대상 범위</td><td>Phase 1 · W1~W4 · 36h</td><td>분류</td><td>개발 실행 산출물</td></tr>
+  <tr><td>관련 문서</td><td colspan="3">DOC-00-HUB · DOC-01-SD 설계서 · DOC-02-FS 기능명세서 · DOC-03-UI 화면설계서 · DOC-04-PLAN 일정</td></tr>
+</table>
+
+<div class="callout">
+  <b>이 문서의 사용법</b>
+  개발 중에는 <b>이 문서 하나만 열어두면 된다.</b> 피처마다 화면·API·DB·구현 순서·완료 조건이
+  한 곳에 모여 있어 다른 문서를 오갈 필요가 없다.
+  피처를 끝낼 때마다 완료 조건을 확인하고, 대시보드의 해당 작업을 <code>done</code>으로 바꾼다.
+</div>
+
+<div class="toc">
+  <b>목차</b>
+  <ol>
+    <li><a href="#s1">Phase 1 범위</a></li>
+    <li><a href="#s2">공통 개발 규약</a></li>
+    <li><a href="#f1">FEAT-01 프로젝트 기반</a></li>
+    <li><a href="#f2">FEAT-02 개념 CRUD API</a></li>
+    <li><a href="#f3">FEAT-03 공통 레이아웃</a></li>
+    <li><a href="#f4">FEAT-04 개념 목록</a></li>
+    <li><a href="#f5">FEAT-05 개념 상세</a></li>
+    <li><a href="#f6">FEAT-06 개념 편집</a></li>
+    <li><a href="#s9">Phase 1 완료 판정</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════ 1 ═══════════ -->
+<h2 id="s1">1. Phase 1 범위</h2>
+
+<p>이 단계의 목표는 단 하나다. <b>개념을 쓰고, 목록에서 찾고, 읽을 수 있다.</b>
+검색·인박스·퀴즈는 전부 다음 단계이며, 여기서는 손대지 않는다.</p>
+
+<table class="data">
+  <tr><th style="width:78px">피처 ID</th><th style="width:150px">피처명</th><th style="width:86px">기능 ID</th>
+      <th style="width:82px">화면 ID</th><th style="width:66px">작업 ID</th><th style="width:50px">공수</th><th>산출</th></tr>
+  <tr><td>FEAT-01</td><td>프로젝트 기반</td><td>—</td><td>—</td><td>T1.1 T1.2</td><td>7h</td>
+      <td>개발 서버 기동 및 DB 연결</td></tr>
+  <tr><td>FEAT-02</td><td>개념 CRUD API</td><td>F2.1</td><td>—</td><td>T1.3</td><td>6h</td>
+      <td>엔드포인트 4종</td></tr>
+  <tr><td>FEAT-03</td><td>공통 레이아웃</td><td>—</td><td>공통</td><td>T1.4</td><td>6h</td>
+      <td>상단바·내비·라우팅</td></tr>
+  <tr><td>FEAT-04</td><td>개념 목록</td><td>F2.1 F2.2</td><td>SCR-04</td><td>T1.5</td><td>6h</td>
+      <td>목록·필터 화면</td></tr>
+  <tr><td>FEAT-05</td><td>개념 상세</td><td>F2.1</td><td>SCR-05</td><td>T1.6</td><td>5h</td>
+      <td>본문 렌더링 화면</td></tr>
+  <tr><td>FEAT-06</td><td>개념 편집</td><td>F2.1</td><td>SCR-06</td><td>T1.7</td><td>6h</td>
+      <td>작성·수정 화면</td></tr>
+</table>
+
+<div class="callout warn">
+  <b>Phase 1에서 하지 않는 것</b>
+  개념 상세의 <b>자료·실습·퀴즈·관계 탭은 껍데기만</b> 만들고 내용은 비워둔다.
+  각 탭의 내용은 해당 기능이 개발되는 Phase에서 채운다.
+  지금 미리 만들면 스펙이 바뀌어 재작업이 발생한다 (SR-04).
+</div>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart LR
+    F1["FEAT-01<br/>프로젝트 기반<br/>7h"] --> F2["FEAT-02<br/>CRUD API<br/>6h"]
+    F1 --> F3["FEAT-03<br/>공통 레이아웃<br/>6h"]
+    F2 --> F4["FEAT-04<br/>개념 목록<br/>6h"]
+    F3 --> F4
+    F4 --> F5["FEAT-05<br/>개념 상세<br/>5h"]
+    F5 --> F6["FEAT-06<br/>개념 편집<br/>6h"]
+</pre>
+<div class="fig-cap">그림 1-1. Phase 1 피처 의존 관계</div>
+</div>
+
+<!-- ═══════════ 2 ═══════════ -->
+<h2 id="s2">2. 공통 개발 규약</h2>
+
+<h3>2.1 디렉터리 구조</h3>
+<pre><code>cortex/
+├── backend/
+│   ├── app/
+│   │   ├── main.py                 FastAPI 진입점, CORS, 라우터 등록
+│   │   ├── config.py               환경설정
+│   │   ├── db.py                   커넥션·세션 관리
+│   │   ├── api/
+│   │   │   └── concepts.py         라우터 — HTTP 관심사만
+│   │   ├── schemas/
+│   │   │   └── concept.py          Pydantic 요청·응답 모델
+│   │   ├── services/
+│   │   │   └── concept_service.py  유스케이스 조합, 트랜잭션 경계
+│   │   ├── repositories/
+│   │   │   └── concept_repo.py     SQL 캡슐화
+│   │   └── engines/                Phase 3부터 사용 (검색·복습·그래프)
+│   ├── migrations/
+│   │   └── 001_init.sql
+│   ├── tests/
+│   └── pyproject.toml
+└── frontend/
+    ├── src/
+    │   ├── main.tsx
+    │   ├── App.tsx                 라우팅
+    │   ├── layouts/AppLayout.tsx   상단바 + 좌측 내비
+    │   ├── pages/
+    │   │   ├── ConceptListPage.tsx
+    │   │   ├── ConceptDetailPage.tsx
+    │   │   └── ConceptEditPage.tsx
+    │   ├── components/             ConceptCard, StatusBadge, EmptyState
+    │   ├── api/client.ts           fetch 래퍼 + 타입
+    │   └── types/concept.ts
+    ├── index.html
+    └── package.json</code></pre>
+
+<div class="callout ok">
+  <b>계층을 처음부터 나누는 이유</b>
+  Phase 1의 CRUD만 보면 과한 구조지만, Phase 3에서 검색 엔진을 <code>engines/</code>에 넣을 때
+  <b>DB와 분리된 순수 알고리즘</b>으로 만들어야 단위 테스트가 가능하다 (DOC-01 §3.1).
+  나중에 구조를 바꾸는 비용보다 지금 나눠두는 편이 싸다.
+</div>
+
+<h3>2.2 API 공통 규약</h3>
+<table class="data">
+  <tr><th style="width:130px">항목</th><th>규약</th></tr>
+  <tr><td>기본 경로</td><td><code>/api</code></td></tr>
+  <tr><td>목록 응답</td><td><code>{ "items": [...], "total": 42, "page": 1, "size": 20 }</code></td></tr>
+  <tr><td>오류 응답</td><td><code>{ "code": "CONCEPT_NOT_FOUND", "message": "개념을 찾을 수 없습니다", "detail": null }</code></td></tr>
+  <tr><td>날짜 형식</td><td>ISO 8601 UTC — <code>2026-08-17T09:30:00Z</code></td></tr>
+  <tr><td>필드 네이밍</td><td>백엔드·API 모두 <code>snake_case</code>. 프론트는 타입 정의에서 그대로 사용</td></tr>
+  <tr><td>HTTP 상태</td><td>200 조회·수정 / 201 생성 / 204 삭제 / 400 검증실패 / 404 없음 / 500 서버오류</td></tr>
+</table>
+
+<h3>2.3 커밋 규칙</h3>
+<p>피처 단위로 브랜치를 만들고, 완료 조건을 만족하면 병합한다.</p>
+<pre><code>feat(concept): 개념 CRUD API 구현        기능 추가
+fix(concept): 목록 페이지네이션 오류 수정   버그 수정
+chore: 프로젝트 스캐폴딩                  설정·빌드
+docs: 피처 명세 갱신                      문서
+test(concept): 서비스 계층 테스트 추가      테스트</code></pre>
+
+<!-- ═══════════ FEAT-01 ═══════════ -->
+<h2 id="f1">3. FEAT-01 · 프로젝트 기반</h2>
+
+<div class="feat">
+  <div class="feat-hd">
+    <div class="top"><b>프로젝트 기반 셋업</b><span class="id">FEAT-01 · T1.1 T1.2 · 7h · W1</span></div>
+    <div class="meta">개발 서버가 뜨고, 프론트에서 백엔드 API를 호출할 수 있고, DB에 데이터가 들어간다</div>
+  </div>
+  <div class="feat-bd">
+
+    <h4>목적</h4>
+    <p>이후 모든 작업의 토대. <b>이 피처가 끝나면 "빈 껍데기지만 돌아가는 앱"</b>이 생긴다.</p>
+
+    <h4>DB 스키마 (Phase 1 범위)</h4>
+    <p>ERD 전체 10개 테이블 중 Phase 1에서는 2개만 만든다. 나머지는 해당 Phase에서 추가한다.</p>
+<pre><code>-- migrations/001_init.sql
+
+CREATE TABLE concept (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    title       TEXT NOT NULL,
+    slug        TEXT NOT NULL UNIQUE,
+    category    TEXT NOT NULL DEFAULT '미분류',
+    body_md     TEXT NOT NULL DEFAULT '',
+    status      TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft','review','published','archived')),
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX idx_concept_category ON concept(category);
+CREATE INDEX idx_concept_status   ON concept(status);
+
+CREATE TABLE concept_link (
+    from_id  INTEGER NOT NULL REFERENCES concept(id) ON DELETE CASCADE,
+    to_id    INTEGER NOT NULL REFERENCES concept(id) ON DELETE CASCADE,
+    type     TEXT NOT NULL CHECK (type IN ('prerequisite','related')),
+    PRIMARY KEY (from_id, to_id, type)
+);</code></pre>
+
+    <div class="callout warn" style="margin-top:14px">
+      <b>SQLite 주의</b>
+      외래키 제약이 기본 비활성이다. 커넥션마다 <code>PRAGMA foreign_keys = ON</code>을 실행해야
+      <code>ON DELETE CASCADE</code>가 동작한다 (BR-06 고아 데이터 방지).
+    </div>
+
+    <h4>시드 데이터</h4>
+    <p>화면 개발 중 빈 목록만 보면 진행이 어렵다. 대화에서 이미 나온 개념으로 시드를 넣는다.</p>
+<pre><code>INSERT INTO concept (title, slug, category, body_md, status) VALUES
+ ('nginx','nginx','네트워크','이벤트 기반 웹 서버...','published'),
+ ('Apache','apache','네트워크','프로세스/스레드 기반 웹 서버...','published'),
+ ('리버스 프록시','reverse-proxy','네트워크','클라이언트 요청을...','published'),
+ ('역색인','inverted-index','자료구조','단어에서 문서로의 매핑...','draft'),
+ ('TF-IDF','tf-idf','자료구조','단어 빈도와 역문서빈도...','draft');</code></pre>
+
+    <h4>구현 순서</h4>
+    <ol class="steps">
+      <li>백엔드 프로젝트 초기화 — <code>uv</code> 또는 <code>venv</code>, FastAPI·Pydantic·uvicorn 설치</li>
+      <li>계층형 디렉터리 생성 (§2.1 구조 그대로)</li>
+      <li><code>main.py</code>에 헬스체크 <code>GET /api/health</code> 추가 후 기동 확인</li>
+      <li>CORS 설정 — 개발 중 프론트 <code>localhost:5173</code> 허용</li>
+      <li>프론트 초기화 — <code>npm create vite@latest -- --template react-ts</code></li>
+      <li>Tailwind CSS · TanStack Query · React Router 설치 및 설정</li>
+      <li><code>api/client.ts</code> 작성 후 헬스체크 호출로 <b>양방향 통신 확인</b></li>
+      <li><code>db.py</code> 작성 — 커넥션 관리, <code>PRAGMA foreign_keys = ON</code></li>
+      <li><code>001_init.sql</code> 작성 및 실행 스크립트 구성</li>
+      <li>시드 데이터 삽입 후 조회 확인</li>
+    </ol>
+
+    <div class="dod">
+      <b>완료 조건 (DoD)</b>
+      <div>백엔드·프론트 개발 서버가 각각 기동된다</div>
+      <div>프론트 화면에서 <code>/api/health</code> 응답이 표시된다 (CORS 오류 없음)</div>
+      <div>DB 파일이 생성되고 시드 개념 5건이 조회된다</div>
+      <div><code>README.md</code>에 실행 방법 2줄이 적혀 있다</div>
+    </div>
+
+    <div class="learn">
+      <b>학습 포인트</b>
+      계층형 아키텍처에서 각 계층이 무엇을 알아야 하고 무엇을 몰라야 하는지.
+      특히 <b>Repository가 도메인 규칙을 판단하지 않는다</b>는 경계를 처음부터 지켜본다.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ FEAT-02 ═══════════ -->
+<h2 id="f2">4. FEAT-02 · 개념 CRUD API</h2>
+
+<div class="feat">
+  <div class="feat-hd">
+    <div class="top"><b>개념 CRUD API</b><span class="id">FEAT-02 · F2.1 · T1.3 · 6h · W1~W2</span></div>
+    <div class="meta">개념을 생성·조회·수정·삭제하는 4개 엔드포인트</div>
+  </div>
+  <div class="feat-bd">
+
+    <h4>엔드포인트</h4>
+    <table class="data">
+      <tr><th style="width:230px">경로</th><th>설명</th><th style="width:70px">응답</th></tr>
+      <tr><td><span class="method m-get">GET</span><code>/api/concepts</code></td>
+          <td>목록. 쿼리 <code>category</code> <code>status</code> <code>page</code> <code>size</code></td><td>200</td></tr>
+      <tr><td><span class="method m-post">POST</span><code>/api/concepts</code></td>
+          <td>생성. slug 자동 생성 및 중복 검사</td><td>201</td></tr>
+      <tr><td><span class="method m-get">GET</span><code>/api/concepts/{id}</code></td>
+          <td>상세</td><td>200 / 404</td></tr>
+      <tr><td><span class="method m-patch">PATCH</span><code>/api/concepts/{id}</code></td>
+          <td>부분 수정. <code>updated_at</code> 자동 갱신</td><td>200 / 404</td></tr>
+      <tr><td><span class="method m-del">DELETE</span><code>/api/concepts/{id}</code></td>
+          <td>삭제. 연결 관계 CASCADE</td><td>204 / 404</td></tr>
+    </table>
+
+    <h4>요청 · 응답 스키마</h4>
+<pre><code># schemas/concept.py
+
+class ConceptCreate(BaseModel):
+    title:    str = Field(min_length=1, max_length=200)
+    category: str = "미분류"
+    body_md:  str = ""
+    status:   Literal["draft","review","published","archived"] = "draft"
+
+class ConceptUpdate(BaseModel):          # 전 필드 선택
+    title:    str | None = None
+    category: str | None = None
+    body_md:  str | None = None
+    status:   Literal["draft","review","published","archived"] | None = None
+
+class ConceptOut(BaseModel):
+    id: int
+    title: str
+    slug: str
+    category: str
+    body_md: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+class ConceptListOut(BaseModel):
+    items: list[ConceptOut]
+    total: int
+    page: int
+    size: int</code></pre>
+
+    <h4>응답 예시</h4>
+<pre><code>GET /api/concepts?category=네트워크&page=1&size=20
+
+200 OK
+{
+  "items": [
+    { "id": 1, "title": "nginx", "slug": "nginx",
+      "category": "네트워크", "body_md": "이벤트 기반...",
+      "status": "published",
+      "created_at": "2026-08-17T09:30:00Z",
+      "updated_at": "2026-08-17T09:30:00Z" }
+  ],
+  "total": 3, "page": 1, "size": 20
+}</code></pre>
+
+    <h4>slug 생성 규칙</h4>
+    <table class="data">
+      <tr><th style="width:150px">입력</th><th style="width:160px">생성 slug</th><th>규칙</th></tr>
+      <tr><td>nginx</td><td><code>nginx</code></td><td>영문 소문자화, 공백은 하이픈</td></tr>
+      <tr><td>리버스 프록시</td><td><code>리버스-프록시</code></td><td>한글은 그대로 유지 (URL 인코딩으로 처리)</td></tr>
+      <tr><td>nginx (중복)</td><td><code>nginx-2</code></td><td>중복 시 숫자 접미사 증가</td></tr>
+    </table>
+
+    <h4>구현 순서</h4>
+    <ol class="steps">
+      <li>Pydantic 스키마 4종 작성</li>
+      <li><code>concept_repo.py</code> — SQL 5종 (list, get, insert, update, delete)</li>
+      <li><code>concept_service.py</code> — slug 생성·중복 검사·<code>updated_at</code> 갱신</li>
+      <li><code>api/concepts.py</code> 라우터 작성, <code>main.py</code>에 등록</li>
+      <li>공통 예외 핸들러 — 404·400을 규약 형식으로 변환</li>
+      <li><code>/docs</code>에서 5개 엔드포인트 수동 테스트</li>
+      <li>서비스 계층 단위 테스트 — slug 중복 케이스 포함</li>
+    </ol>
+
+    <div class="dod">
+      <b>완료 조건 (DoD)</b>
+      <div><code>/docs</code>에서 5개 엔드포인트가 모두 정상 동작한다</div>
+      <div>같은 제목으로 2번 생성하면 slug가 <code>-2</code>로 구분된다</div>
+      <div>없는 ID 조회 시 규약 형식의 404가 반환된다</div>
+      <div>PATCH로 일부 필드만 보내도 나머지가 유지된다</div>
+      <div>목록 응답이 <code>{items,total,page,size}</code> 형식이다</div>
+    </div>
+
+    <div class="learn">
+      <b>학습 포인트</b>
+      REST 자원 설계와 부분 수정(PATCH) 의미론. Pydantic으로 <b>검증을 한 곳에 몰아넣으면</b>
+      아래 계층이 얼마나 단순해지는지 체감한다.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ FEAT-03 ═══════════ -->
+<h2 id="f3">5. FEAT-03 · 공통 레이아웃</h2>
+
+<div class="feat">
+  <div class="feat-hd">
+    <div class="top"><b>공통 레이아웃 · 내비게이션</b><span class="id">FEAT-03 · 공통 · T1.4 · 6h · W2</span></div>
+    <div class="meta">모든 화면이 공유하는 상단바·좌측 내비·라우팅 골격</div>
+  </div>
+  <div class="feat-bd">
+
+    <h4>화면</h4>
+    <div class="wf">
+      <div class="wf-bar">GLOBAL LAYOUT</div>
+      <div style="padding:10px 12px;border-bottom:1px dashed var(--wf-line);display:flex;gap:10px;align-items:center;background:#fff">
+        <div class="b sm solid" style="width:90px;flex:none">Cortex</div>
+        <div class="b sm" style="flex:1;opacity:.55">전역 검색바 — Phase 3에서 활성화</div>
+        <div class="b sm" style="width:90px;flex:none;opacity:.55">+ 캡처 (P2)</div>
+      </div>
+      <div class="wf-body">
+        <div class="wf-nav">
+          <div class="navitem plain" style="opacity:.5">오늘 (P4)</div>
+          <div class="navitem plain" style="opacity:.5">인박스 (P2)</div>
+          <div class="navitem on">개념</div>
+          <div class="navitem plain" style="opacity:.5">학습 지도 (P5)</div>
+          <div style="font-size:9.5px;letter-spacing:.1em;margin:12px 0 6px;font-weight:700">CATEGORY</div>
+          <div class="navitem plain">네트워크</div>
+          <div class="navitem plain">자료구조</div>
+        </div>
+        <div class="wf-main"><div class="b tall">&lt;Outlet /&gt; 페이지 렌더링 영역</div></div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <b>미구현 메뉴 처리</b>
+      Phase 2 이후 메뉴는 <b>보이되 비활성</b>으로 둔다. 숨기면 전체 구조가 안 보이고,
+      활성화하면 빈 화면으로 이동해 혼란스럽다. 클릭 시 "Phase N에서 제공" 툴팁을 띄운다.
+    </div>
+
+    <h4>라우팅</h4>
+<pre><code>/                    → /concepts 리다이렉트 (Phase 4에서 홈으로 교체)
+/concepts            → ConceptListPage
+/concepts/new        → ConceptEditPage  (생성 모드)
+/concepts/:id        → ConceptDetailPage
+/concepts/:id/edit   → ConceptEditPage  (수정 모드)
+*                    → NotFoundPage</code></pre>
+
+    <h4>구현 순서</h4>
+    <ol class="steps">
+      <li>React Router 설정, <code>AppLayout</code> + <code>Outlet</code> 구조 구성</li>
+      <li>상단바 — 로고, 검색바 자리(비활성), 캡처 버튼 자리(비활성)</li>
+      <li>좌측 내비 — 주 메뉴 5개, 현재 경로 활성 표시</li>
+      <li>카테고리 목록 — 목록 API 응답에서 distinct 추출</li>
+      <li>TanStack Query Provider 설정</li>
+      <li>공통 컴포넌트 — <code>StatusBadge</code>, <code>EmptyState</code>, <code>Loading</code></li>
+      <li>반응형 — 1024px 미만에서 내비 접힘</li>
+    </ol>
+
+    <div class="dod">
+      <b>완료 조건 (DoD)</b>
+      <div>어느 경로에서도 상단바·좌측 내비가 고정 표시된다</div>
+      <div>현재 위치한 메뉴가 활성 상태로 표시된다</div>
+      <div>미구현 메뉴는 비활성이며 클릭해도 이동하지 않는다</div>
+      <div>1024px 미만에서 내비가 접히고 햄버거로 열린다</div>
+      <div>없는 경로 접근 시 404 페이지가 뜬다</div>
+    </div>
+
+    <div class="learn">
+      <b>학습 포인트</b>
+      중첩 라우팅과 레이아웃 공유 패턴. 그리고 <b>미완성 기능을 UI에 어떻게 노출할지</b>에 대한
+      제품 판단 — 숨김·비활성·더미 중 무엇이 사용자에게 정직한가.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ FEAT-04 ═══════════ -->
+<h2 id="f4">6. FEAT-04 · 개념 목록</h2>
+
+<div class="feat">
+  <div class="feat-hd">
+    <div class="top"><b>개념 목록 화면</b><span class="id">FEAT-04 · F2.1 F2.2 · SCR-04 · T1.5 · 6h · W2~W3</span></div>
+    <div class="meta">카테고리·상태 필터가 있는 개념 목록</div>
+  </div>
+  <div class="feat-bd">
+
+    <h4>화면</h4>
+    <div class="wf">
+      <div class="wf-bar">SCR-04 · /concepts</div>
+      <div class="wf-body">
+        <div class="wf-nav">
+          <div class="navitem on">개념</div>
+          <div style="font-size:9.5px;letter-spacing:.1em;margin:10px 0 6px;font-weight:700">CATEGORY</div>
+          <div class="navitem plain">전체 5</div>
+          <div class="navitem plain">네트워크 3</div>
+          <div class="navitem plain">자료구조 2</div>
+        </div>
+        <div class="wf-main">
+          <div class="row">
+            <div class="b sm lft" style="flex:2">개념 · 5개</div>
+            <div class="b sm">상태 필터</div>
+            <div class="b sm hl">+ 새 개념</div>
+          </div>
+          <div class="b lft"><div style="text-align:left"><b>nginx</b>
+            <span style="font-size:9.5px;background:var(--ok-soft);color:var(--ok);padding:1px 6px;border-radius:9px">published</span><br>
+            <span style="font-size:10.5px">네트워크 · 이벤트 기반 웹 서버로 적은 자원으로...</span></div></div>
+          <div class="b lft"><div style="text-align:left"><b>Apache</b>
+            <span style="font-size:9.5px;background:var(--ok-soft);color:var(--ok);padding:1px 6px;border-radius:9px">published</span><br>
+            <span style="font-size:10.5px">네트워크 · 프로세스/스레드 기반 웹 서버...</span></div></div>
+          <div class="b lft" style="opacity:.7"><div style="text-align:left"><b>역색인</b>
+            <span style="font-size:9.5px;background:var(--warn-soft);color:var(--warn);padding:1px 6px;border-radius:9px">draft</span><br>
+            <span style="font-size:10.5px">자료구조 · 단어에서 문서로의 매핑...</span></div></div>
+          <div class="b sm">페이지네이션</div>
+        </div>
+      </div>
+    </div>
+
+    <h4>표시 규칙</h4>
+    <table class="data">
+      <tr><th style="width:130px">요소</th><th>규칙</th></tr>
+      <tr><td>요약문</td><td><code>body_md</code>에서 마크다운 기호 제거 후 앞 80자</td></tr>
+      <tr><td>상태 배지</td><td>원칙 P5 — 항상 표시. draft는 카드 전체를 흐리게</td></tr>
+      <tr><td>정렬</td><td>기본 <code>updated_at</code> 내림차순</td></tr>
+      <tr><td>페이지 크기</td><td>20건</td></tr>
+      <tr><td>빈 상태</td><td>원칙 P6 — "첫 개념을 만들어 보세요" + 생성 버튼</td></tr>
+    </table>
+
+    <h4>구현 순서</h4>
+    <ol class="steps">
+      <li><code>types/concept.ts</code> — API 응답 타입 정의</li>
+      <li><code>useConcepts</code> 훅 — TanStack Query로 목록 조회</li>
+      <li><code>ConceptCard</code> 컴포넌트 — 제목·배지·카테고리·요약</li>
+      <li>요약문 추출 유틸 — 마크다운 기호 제거</li>
+      <li>카테고리 필터 — 내비 클릭 시 쿼리 파라미터 반영</li>
+      <li>상태 필터 드롭다운</li>
+      <li>페이지네이션</li>
+      <li>로딩 스켈레톤 · 빈 상태 · 오류 상태 처리</li>
+    </ol>
+
+    <div class="dod">
+      <b>완료 조건 (DoD)</b>
+      <div>시드 개념 5건이 카드 형태로 표시된다</div>
+      <div>카테고리 클릭 시 해당 개념만 필터링되고 URL에 반영된다</div>
+      <div>새로고침해도 필터 상태가 유지된다</div>
+      <div>draft 개념이 시각적으로 구분된다</div>
+      <div>개념이 0건일 때 생성 유도 화면이 뜬다</div>
+    </div>
+
+    <div class="learn">
+      <b>학습 포인트</b>
+      서버 상태와 URL 상태의 동기화. 필터를 <b>컴포넌트 state가 아니라 URL에 두는 이유</b>
+      — 공유 가능성과 뒤로가기 동작.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ FEAT-05 ═══════════ -->
+<h2 id="f5">7. FEAT-05 · 개념 상세</h2>
+
+<div class="feat">
+  <div class="feat-hd">
+    <div class="top"><b>개념 상세 화면</b><span class="id">FEAT-05 · F2.1 · SCR-05 · T1.6 · 5h · W3</span></div>
+    <div class="meta">마크다운 본문 렌더링과 탭 골격. 학습의 중심 화면</div>
+  </div>
+  <div class="feat-bd">
+
+    <h4>화면</h4>
+    <div class="wf">
+      <div class="wf-bar">SCR-05 · /concepts/:id</div>
+      <div class="wf-body">
+        <div class="wf-nav"><div class="navitem on">개념</div></div>
+        <div class="wf-main">
+          <div class="b lft solid"><div style="text-align:left"><b style="font-size:13px">nginx</b>
+            <span style="font-size:9.5px;background:var(--ok-soft);color:var(--ok);padding:1px 6px;border-radius:9px">published</span>
+            <span style="font-size:9.5px;background:#eceff3;padding:1px 6px;border-radius:9px">네트워크</span><br>
+            <span style="font-size:10.5px">2026-08-17 수정</span></div></div>
+          <div class="row" style="gap:4px">
+            <div class="b sm hl">본문</div>
+            <div class="b sm" style="opacity:.45">자료 (P2)</div>
+            <div class="b sm" style="opacity:.45">실습 (P6)</div>
+            <div class="b sm" style="opacity:.45">퀴즈 (P4)</div>
+            <div class="b sm" style="opacity:.45">관계 (P5)</div>
+          </div>
+          <div class="b lft tall"><div style="text-align:left;font-size:10.5px">
+            마크다운 렌더링 본문<br>제목 · 목록 · 코드블록 · 표 · 인용</div></div>
+          <div class="row"><div class="b sm hl">편집</div><div class="b sm">삭제</div></div>
+        </div>
+        <div class="wf-side">
+          <div style="font-size:9.5px;font-weight:700;letter-spacing:.1em">목차</div>
+          <div class="b sm">h2 자동 추출</div>
+          <div class="b sm" style="opacity:.45">복습 이력 (P4)</div>
+        </div>
+      </div>
+    </div>
+
+    <h4>마크다운 렌더링</h4>
+    <table class="data">
+      <tr><th style="width:130px">항목</th><th>처리</th></tr>
+      <tr><td>라이브러리</td><td><code>react-markdown</code> + <code>remark-gfm</code> (표·체크박스 지원)</td></tr>
+      <tr><td>코드 하이라이팅</td><td><code>rehype-highlight</code></td></tr>
+      <tr><td>보안</td><td>raw HTML 비허용. 개인용이지만 AI 생성 본문이 들어오므로 차단</td></tr>
+      <tr><td>목차</td><td>렌더 결과에서 <code>h2</code> 추출해 우측 패널에 표시</td></tr>
+    </table>
+
+    <h4>구현 순서</h4>
+    <ol class="steps">
+      <li><code>useConcept(id)</code> 훅 — 상세 조회</li>
+      <li>헤더 — 제목·상태 배지·카테고리·수정일</li>
+      <li>탭 컴포넌트 — 5개 탭, 본문 외 비활성</li>
+      <li>마크다운 렌더러 설정 및 Tailwind 타이포 스타일 적용</li>
+      <li>목차 자동 추출</li>
+      <li>편집·삭제 버튼. 삭제는 확인 모달 후 목록으로 이동</li>
+      <li>탭 상태를 URL 해시에 반영 (뒤로가기 지원)</li>
+      <li>404 처리 — 없는 개념 접근 시 안내 화면</li>
+    </ol>
+
+    <div class="dod">
+      <b>완료 조건 (DoD)</b>
+      <div>마크다운 본문이 제목·목록·코드블록·표까지 정상 렌더링된다</div>
+      <div>본문 외 4개 탭은 비활성이며 Phase 안내가 표시된다</div>
+      <div>삭제 시 확인 후 목록으로 이동하고 해당 개념이 사라진다</div>
+      <div>없는 ID 접근 시 404 화면이 뜬다</div>
+      <div>장문 본문에서 가독성이 확보된다 (행간 1.75, 최대 폭 제한)</div>
+    </div>
+
+    <div class="learn">
+      <b>학습 포인트</b>
+      마크다운 파싱 파이프라인(remark → rehype)의 동작 구조.
+      그리고 <b>왜 raw HTML을 막아야 하는지</b> — XSS의 기본 원리.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ FEAT-06 ═══════════ -->
+<h2 id="f6">8. FEAT-06 · 개념 편집</h2>
+
+<div class="feat">
+  <div class="feat-hd">
+    <div class="top"><b>개념 편집 화면</b><span class="id">FEAT-06 · F2.1 · SCR-06 · T1.7 · 6h · W3~W4</span></div>
+    <div class="meta">생성·수정 겸용. 마크다운 작성과 미리보기</div>
+  </div>
+  <div class="feat-bd">
+
+    <h4>화면</h4>
+    <div class="wf">
+      <div class="wf-bar">SCR-06 · /concepts/:id/edit · /concepts/new</div>
+      <div class="wf-body">
+        <div class="wf-nav"><div class="navitem on">개념</div></div>
+        <div class="wf-main">
+          <div class="b lft hl">제목 입력</div>
+          <div class="row">
+            <div class="b sm">카테고리 선택</div>
+            <div class="b sm">상태 선택</div>
+          </div>
+          <div class="row" style="min-height:90px">
+            <div class="b lft tall"><span style="font-size:10.5px">마크다운 입력<br>textarea</span></div>
+            <div class="b lft tall"><span style="font-size:10.5px">실시간 미리보기</span></div>
+          </div>
+          <div class="row">
+            <div class="b sm" style="flex:0 0 70px">취소</div>
+            <div class="b sm hl">저장</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h4>동작 규칙</h4>
+    <table class="data">
+      <tr><th style="width:130px">상황</th><th>동작</th></tr>
+      <tr><td>생성 모드</td><td><code>/concepts/new</code> 진입. 저장 시 POST 후 상세로 이동</td></tr>
+      <tr><td>수정 모드</td><td><code>/concepts/:id/edit</code>. 기존 값 로드, 저장 시 PATCH</td></tr>
+      <tr><td>제목 미입력</td><td>저장 버튼 비활성 + 인라인 오류 표시</td></tr>
+      <tr><td>미저장 이탈</td><td>변경 사항이 있으면 확인 다이얼로그</td></tr>
+      <tr><td>카테고리</td><td>기존 목록에서 선택 + 직접 입력 허용</td></tr>
+      <tr><td>미리보기</td><td>입력과 나란히 배치. 300ms 디바운스</td></tr>
+    </table>
+
+    <div class="callout">
+      <b>에디터는 textarea로 시작한다</b>
+      CodeMirror나 리치 에디터를 붙이면 반나절이 사라진다. Phase 1의 목적은
+      <b>개념을 저장할 수 있는가</b>이지 편집 경험이 아니다. 실제로 글을 써보며 불편한 점이
+      쌓인 뒤 Phase 6에서 개선한다.
+    </div>
+
+    <h4>구현 순서</h4>
+    <ol class="steps">
+      <li>폼 상태 관리 — 제목·카테고리·상태·본문</li>
+      <li>생성·수정 모드 분기 (<code>:id</code> 유무로 판별)</li>
+      <li>수정 모드 초기값 로드</li>
+      <li>마크다운 미리보기 — FEAT-05의 렌더러 재사용</li>
+      <li>저장 mutation — 성공 시 목록 캐시 무효화</li>
+      <li>검증 — 제목 필수, 200자 제한</li>
+      <li>미저장 이탈 방지</li>
+      <li>저장 실패 시 오류 표시 및 입력값 보존</li>
+    </ol>
+
+    <div class="dod">
+      <b>완료 조건 (DoD)</b>
+      <div>새 개념을 만들면 목록과 상세에 즉시 반영된다</div>
+      <div>기존 개념 수정 시 기존 값이 채워진 상태로 열린다</div>
+      <div>미리보기가 상세 화면과 동일하게 렌더링된다</div>
+      <div>제목 없이 저장할 수 없다</div>
+      <div>변경 후 저장 없이 나가려 하면 확인을 묻는다</div>
+      <div>저장 실패해도 작성 중이던 내용이 남아 있다</div>
+    </div>
+
+    <div class="learn">
+      <b>학습 포인트</b>
+      낙관적 업데이트와 캐시 무효화 전략. 저장 후 목록이 <b>왜 자동으로 갱신되는지</b>
+      — 서버 상태 관리 라이브러리의 핵심 개념.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 9 ═══════════ -->
+<h2 id="s9">9. Phase 1 완료 판정</h2>
+
+<p>아래 시나리오를 처음부터 끝까지 막힘없이 수행할 수 있으면 Phase 1은 완료다.</p>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart LR
+    A["앱 접속"] --> B["개념 목록 확인<br/>시드 5건"]
+    B --> C["새 개념 작성<br/>제목·카테고리·본문"]
+    C --> D["저장"]
+    D --> E["목록에 즉시 표시"]
+    E --> F["상세 진입<br/>마크다운 렌더링"]
+    F --> G["편집 후 재저장"]
+    G --> H["변경 내용 반영 확인"]
+    H --> I["카테고리 필터링"]
+    I --> J["삭제 · 목록에서 제거"]
+</pre>
+<div class="fig-cap">그림 9-1. Phase 1 인수 시나리오</div>
+</div>
+
+<div class="dod">
+  <b>Phase 1 최종 체크리스트</b>
+  <div>위 시나리오 9단계가 오류 없이 수행된다</div>
+  <div>FEAT-01 ~ FEAT-06의 개별 DoD가 모두 충족됐다</div>
+  <div>Service 계층 단위 테스트가 통과한다</div>
+  <div>README에 실행 방법이 적혀 있다</div>
+  <div>대시보드의 Phase 1 작업이 모두 <code>done</code>이고 P1이 <code>완료</code>다</div>
+  <div>실제 소요 시간을 기록해 실측 계수를 산출했다 (DOC-04 §6)</div>
+</div>
+
+<div class="callout ok">
+  <b>Phase 1이 끝나면 바로 할 일</b>
+  ① 실측 계수로 DOC-04 일정을 v1.1로 갱신한다.
+  ② <b>Phase 2 피처 명세를 이 문서와 같은 형식으로 작성</b>한다 (DOC-05 v2.0).
+  ③ 개발하며 배운 내용을 실제로 이 앱에 개념으로 등록한다 — 첫 콘텐츠가 생긴다.
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad:true, theme:'base',
+  themeVariables:{
+    primaryColor:'#eaf0ff', primaryTextColor:'#1a1d24', primaryBorderColor:'#2f5bd7',
+    lineColor:'#8892a4', secondaryColor:'#f6f8fb', tertiaryColor:'#ffffff',
+    fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,Apple SD Gothic Neo,Noto Sans KR,sans-serif',
+    fontSize:'13px'
+  },
+  flowchart:{curve:'basis',padding:14}
+});
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('개념')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<nav th:replace="~{fragments/layout :: sidenav(${activeCategory})}"></nav>
+
+<main class="main">
+
+  <div class="page-head">
+    <h1 th:text="${activeCategory != null} ? ${activeCategory} : '개념'">개념</h1>
+    <span class="sub" th:text="'총 ' + ${page.totalElements} + '개'">총 0개</span>
+    <div class="spacer"></div>
+    <a class="btn btn-primary" th:href="@{/concepts/new}">+ 새 개념</a>
+  </div>
+
+  <!-- ── 필터 ── -->
+  <form class="filters" method="get" th:action="@{/concepts}">
+    <input type="hidden" name="category" th:value="${activeCategory}">
+    <select name="status" onchange="this.form.submit()">
+      <option value="">모든 상태</option>
+      <option th:each="s : ${statuses}"
+              th:value="${s}"
+              th:text="${s.label}"
+              th:selected="${activeStatus != null and activeStatus == s}">상태</option>
+    </select>
+    <a th:if="${activeCategory != null or activeStatus != null}"
+       class="chip-clear" th:href="@{/concepts}">필터 초기화</a>
+  </form>
+
+  <!-- ── 목록 ── -->
+  <div class="card-list" th:if="${!concepts.isEmpty()}">
+    <a th:each="c : ${concepts}"
+       class="concept-card"
+       th:classappend="${c.isDimmed()} ? ' dimmed' : ''"
+       th:href="@{/concepts/{id}(id=${c.id()})}">
+
+      <div class="title" th:text="${c.title()}">제목</div>
+
+      <div class="meta">
+        <span class="badge" th:classappend="'badge-' + ${c.status()}"
+              th:text="${c.status().label}">상태</span>
+        <span class="badge badge-cat" th:text="${c.category()}">카테고리</span>
+        <span class="date"
+              th:text="${#temporals.format(c.updatedAt(), 'yyyy-MM-dd')}">날짜</span>
+      </div>
+
+      <div class="summary" th:if="${!#strings.isEmpty(c.summary())}"
+           th:text="${c.summary()}">요약</div>
+    </a>
+  </div>
+
+  <!-- ── 빈 상태 (원칙 P6) ── -->
+  <div class="empty" th:if="${concepts.isEmpty()}">
+    <h3 th:if="${activeCategory != null or activeStatus != null}">조건에 맞는 개념이 없습니다</h3>
+    <h3 th:unless="${activeCategory != null or activeStatus != null}">아직 개념이 없습니다</h3>
+    <p th:if="${activeCategory != null or activeStatus != null}">필터를 바꾸거나 새 개념을 만들어 보세요.</p>
+    <p th:unless="${activeCategory != null or activeStatus != null}">첫 개념을 만들면서 시작해 보세요.</p>
+    <a class="btn btn-primary" th:href="@{/concepts/new}">+ 새 개념 만들기</a>
+  </div>
+
+  <!-- ── 페이지네이션 ── -->
+  <div class="pagination" th:if="${page.totalPages > 1}">
+    <a th:if="${!page.first}"
+       th:href="@{/concepts(category=${activeCategory},status=${activeStatus},page=${page.number - 1})}">이전</a>
+    <span th:if="${page.first}" class="disabled">이전</span>
+
+    <th:block th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+      <span th:if="${i == page.number}" class="current" th:text="${i + 1}">1</span>
+      <a th:unless="${i == page.number}"
+         th:href="@{/concepts(category=${activeCategory},status=${activeStatus},page=${i})}"
+         th:text="${i + 1}">1</a>
+    </th:block>
+
+    <a th:if="${!page.last}"
+       th:href="@{/concepts(category=${activeCategory},status=${activeStatus},page=${page.number + 1})}">다음</a>
+    <span th:if="${page.last}" class="disabled">다음</span>
+  </div>
+
+</main>
+</body>
+</html>

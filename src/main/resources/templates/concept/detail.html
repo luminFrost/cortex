@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${concept.title()})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<nav th:replace="~{fragments/layout :: sidenav(${concept.category()})}"></nav>
+
+<main class="main">
+
+  <!-- ── 헤더 ── -->
+  <div class="detail-head">
+    <h1 th:text="${concept.title()}">제목</h1>
+    <div class="detail-meta">
+      <span class="badge" th:classappend="'badge-' + ${concept.status()}"
+            th:text="${concept.status().label}">상태</span>
+      <span class="badge badge-cat" th:text="${concept.category()}">카테고리</span>
+      <span th:text="'생성 ' + ${#temporals.format(concept.createdAt(), 'yyyy-MM-dd')}">생성일</span>
+      <span>·</span>
+      <span th:text="'수정 ' + ${#temporals.format(concept.updatedAt(), 'yyyy-MM-dd HH:mm')}">수정일</span>
+    </div>
+  </div>
+
+  <!-- ── 탭 (원칙 P4: 개념 관련 활동을 한 화면에) ── -->
+  <div class="tabs">
+    <span class="tab active">본문</span>
+    <span class="tab disabled" title="Phase 2에서 제공">자료<span class="soon">P2</span></span>
+    <span class="tab disabled" title="Phase 6에서 제공">실습<span class="soon">P6</span></span>
+    <span class="tab disabled" title="Phase 4에서 제공">퀴즈<span class="soon">P4</span></span>
+    <span class="tab disabled" title="Phase 5에서 제공">관계<span class="soon">P5</span></span>
+  </div>
+
+  <div class="detail-body">
+
+    <div class="detail-main">
+      <!-- 미검수 경고 (BR-01) -->
+      <div class="notice warn" th:if="${concept.status().name() == 'DRAFT'}">
+        <b>초안 상태입니다.</b>
+        검수 후 <b>게시됨</b>으로 바꿔야 복습 대상에 포함됩니다.
+      </div>
+
+      <!-- 마크다운 본문. renderer가 raw HTML을 이스케이프하므로 utext가 안전하다 -->
+      <div class="markdown" th:if="${concept.hasBody()}" th:utext="${concept.bodyHtml()}">
+        본문
+      </div>
+
+      <div class="empty" th:unless="${concept.hasBody()}">
+        <h3>본문이 비어 있습니다</h3>
+        <p>이 개념에 대해 알게 된 내용을 적어보세요.</p>
+        <a class="btn btn-primary" th:href="@{/concepts/{id}/edit(id=${concept.id()})}">작성하기</a>
+      </div>
+
+      <!-- ── 액션 ── -->
+      <div class="form-actions" style="margin-top:32px; border-top:1px solid var(--line); padding-top:20px">
+        <a class="btn btn-primary" th:href="@{/concepts/{id}/edit(id=${concept.id()})}">편집</a>
+        <a class="btn" th:href="@{/concepts}">목록</a>
+        <div class="spacer"></div>
+        <form method="post" th:action="@{/concepts/{id}/delete(id=${concept.id()})}"
+              onsubmit="return confirm('이 개념을 삭제할까요? 되돌릴 수 없습니다.');">
+          <button type="submit" class="btn btn-danger">삭제</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── 우측 패널 ── -->
+    <aside class="detail-side">
+      <div th:if="${!concept.headings().isEmpty()}">
+        <div class="side-title">목차</div>
+        <div th:each="h : ${concept.headings()}" class="toc-item" th:text="${h}">항목</div>
+      </div>
+
+      <div style="margin-top:22px">
+        <div class="side-title">복습 이력</div>
+        <div style="font-size:12.5px; color:var(--ink3)">Phase 4에서 제공됩니다.</div>
+      </div>
+
+      <div style="margin-top:22px">
+        <div class="side-title">연결 개념</div>
+        <div style="font-size:12.5px; color:var(--ink3)">Phase 5에서 제공됩니다.</div>
+      </div>
+    </aside>
+
+  </div>
+</main>
+</body>
+</html>
