@@ -125,7 +125,7 @@ a.doclink:hover{text-decoration:underline}
 const PROJECT = {
   name: "Cortex",
   tagline: "검색해서 찾은 걸 다시 검색하지 않게 만드는 개인 CS 학습 플랫폼",
-  stage: "Phase 2 진행중 — FEAT-07 완료, FEAT-08~10 대기",
+  stage: "Phase 2 진행중 — FEAT-07·09 완료, FEAT-08·10 대기",
   owner: "SOO",
   started: "2026-08-06",
   updated: "2026-08-13",
@@ -141,7 +141,7 @@ const PROJECT = {
   phases: [
     { id:"P0", name:"기획 · 설계",     desc:"제품 정의, 아키텍처 확정, 산출물 6종 작성",           fn:"—",                              hours:"—",   eta:"08/06 ~ 08/16", status:"done", pct:100 },
     { id:"P1", name:"기반 구축",       desc:"Gradle·Spring Boot 셋업, 개념 CRUD, 목록·상세·편집 화면", fn:"F2.1 F2.2",                  hours:"36h", eta:"08/11 완료 · 테스트 16건 통과", status:"done", pct:100 },
-    { id:"P2", name:"캡처 확보",       desc:"학습 인박스, 메타 자동수집, 개념 승격",               fn:"F1.1 F1.2 F1.3 F2.3",            hours:"32h", eta:"W1~W4 · 08/12 ~ 09/09",  status:"prog", pct:25 },
+    { id:"P2", name:"캡처 확보",       desc:"학습 인박스, 메타 자동수집, 개념 승격",               fn:"F1.1 F1.2 F1.3 F2.3",            hours:"32h", eta:"W1~W4 · 08/12 ~ 09/09",  status:"prog", pct:53 },
     { id:"P3", name:"검색 완성 ★",     desc:"토크나이저, 역색인, BM25 — 1차 릴리스 지점",          fn:"F3.1 F3.2",                      hours:"57h", eta:"W5~W10 · 09/09 ~ 10/21", status:"todo", pct:0 },
     { id:"P4", name:"학습 루프",       desc:"오늘의 학습, 퀴즈, SM-2 복습, 일일 배치",             fn:"F4.1 F4.2 F5.1 F5.2 F5.3",       hours:"42h", eta:"W11~W15 · 10/21 ~ 11/25",status:"todo", pct:0 },
     { id:"P5", name:"지식 그래프 ★",   desc:"개념 관계, 위상정렬 학습경로, 그래프 시각화",         fn:"F2.4 F3.3 F3.4",                 hours:"36h", eta:"W16~W19 · 11/25 ~ 12/23",status:"todo", pct:0 },
@@ -182,7 +182,7 @@ const PROJECT = {
     { t:"Phase 2 피처 명세 작성 (DOC-06)",  done:true,  ph:"P2" },
     { t:"인박스 등록 API 및 화면 (FEAT-07)", done:true,  ph:"P2" },
     { t:"URL 메타데이터 자동 수집",         done:false, ph:"P2" },
-    { t:"인박스 → 개념 승격 워크플로우",    done:false, ph:"P2" },
+    { t:"인박스 → 개념 승격 워크플로우 (FEAT-09)", done:true, ph:"P2" },
     { t:"토크나이저 구현 (한글·영문)",      done:false, ph:"P3" },
     { t:"역색인 자료구조 구현",             done:false, ph:"P3" },
     { t:"BM25 랭킹 알고리즘 구현",          done:false, ph:"P3" },
@@ -226,8 +226,8 @@ const PROJECT = {
   ],
 
   next: [
-    { t:"인박스 며칠 실제로 써보기", d:"FEAT-07 완료 직후 실사용 검증. FEAT-08~10 구체화의 근거가 됨" },
-    { t:"FEAT-08~10 구체화 후 착수", d:"지금은 DOC-06 §4·5·6에 밑그림만 있음" },
+    { t:"인박스·승격 며칠 더 써보기", d:"FEAT-09까지 실사용 검증. FEAT-08·10 구체화의 근거가 됨" },
+    { t:"FEAT-08 또는 FEAT-10 구체화 후 착수", d:"URL 승격 시 제목이 URL 그대로라 FEAT-08 필요성이 이미 보임" },
     { t:"Phase 2 완료 시 실측 계수 첫 산출", d:"Claude 대행이 아닌 첫 실측 데이터. DOC-04 v1.2로 갱신" }
   ]
 };
