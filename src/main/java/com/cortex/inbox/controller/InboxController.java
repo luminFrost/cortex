@@ -51,6 +51,12 @@ public class InboxController {
         return "redirect:/inbox";
     }
 
+    @PostMapping("/{id}/promote")
+    public String promote(@PathVariable Long id) {
+        Long conceptId = inboxService.promote(id);
+        return "redirect:/concepts/" + conceptId + "/edit";
+    }
+
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id) {
         inboxService.delete(id);

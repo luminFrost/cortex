@@ -61,4 +61,10 @@ public class InboxItem extends BaseTimeEntity {
     public void archive() {
         this.status = InboxStatus.ARCHIVED;
     }
+
+    /** 정식 개념으로 전환됐음을 기록한다 (FEAT-09). */
+    public void promote(Long conceptId) {
+        this.status = InboxStatus.PROMOTED;
+        this.promotedConceptId = conceptId;
+    }
 }

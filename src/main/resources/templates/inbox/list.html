@@ -36,10 +36,14 @@
         <div class="time" th:text="${#temporals.format(item.createdAt(), 'yyyy-MM-dd HH:mm')}">시각</div>
       </div>
       <div class="actions">
-        <form method="post" th:if="${activeStatus.name() == 'INBOX'}"
-              th:action="@{/inbox/{id}/archive(id=${item.id()})}">
-          <button type="submit" class="btn btn-sm">보관</button>
-        </form>
+        <th:block th:if="${activeStatus.name() == 'INBOX'}">
+          <form method="post" th:action="@{/inbox/{id}/promote(id=${item.id()})}">
+            <button type="submit" class="btn btn-sm btn-primary">승격</button>
+          </form>
+          <form method="post" th:action="@{/inbox/{id}/archive(id=${item.id()})}">
+            <button type="submit" class="btn btn-sm">보관</button>
+          </form>
+        </th:block>
         <form method="post" th:action="@{/inbox/{id}/delete(id=${item.id()})}"
               onsubmit="return confirm('이 항목을 삭제할까요?');">
           <button type="submit" class="btn btn-sm btn-danger">삭제</button>
