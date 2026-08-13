@@ -403,6 +403,42 @@ stateDiagram-v2
 <h2 id="s6">6. 상세 기능 명세</h2>
 
 <div class="spec">
+  <div class="spec-hd"><span>개념 CRUD</span><span class="id">F2.1 · Must · Phase 1 · 완료</span></div>
+  <div class="spec-bd">
+    <table>
+      <tr><td>목적</td><td>궁금해서 조사한 내용을 검색 없이 다시 꺼내 쓸 수 있는 구조로 저장한다.</td></tr>
+      <tr><td>입력</td><td>제목(필수), 카테고리(선택, 기본 <code>미분류</code>), 본문 마크다운(선택), 상태(선택, 기본 <code>draft</code>)</td></tr>
+      <tr><td>처리</td><td>① 제목에서 slug 생성, 중복 시 <code>-2</code>부터 증가하는 접미사<br>② 저장 (수정 시 <code>updated_at</code> 자동 갱신)<br>③ 삭제 시 연결된 관계 함께 제거 (BR-06)</td></tr>
+      <tr><td>출력</td><td>개념 상세 화면 (생성 시), 목록 화면 갱신</td></tr>
+      <tr><td>예외</td><td>제목 없이 저장 시도 시 폼 재표시 + 입력값 보존</td></tr>
+      <tr><td>인수조건</td><td>
+        <div class="gwt"><b>Given</b> 한글 제목 "이벤트 루프"로<br><b>When</b> 저장하면<br><b>Then</b> slug가 "이벤트-루프"로 생성된다</div>
+        <div class="gwt"><b>Given</b> 이미 존재하는 제목으로<br><b>When</b> 다시 생성하면<br><b>Then</b> slug에 <code>-2</code> 접미사가 붙는다</div>
+        <div class="gwt"><b>Given</b> 본문에 <code>&lt;script&gt;</code>가 포함돼도<br><b>When</b> 상세 화면에서 렌더링하면<br><b>Then</b> 이스케이프되어 실행되지 않는다</div>
+      </td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="callout ok">
+  <b>본문 작성 가이드 (권장 템플릿 — 스키마로 강제하지 않음)</b>
+  <code>body_md</code>는 자유 형식 마크다운이며 DB·폼 어디에도 섹션을 강제하는 필드는 없다.
+  다만 시드 데이터(nginx·Apache·리버스 프록시·역색인·TF-IDF, <code>DataSeeder</code>)가 실제로 따른 패턴이 있어
+  이를 권장 템플릿으로 명문화한다.
+  <ol style="margin:8px 0 0;padding-left:20px;font-size:13.5px">
+    <li><b>한 줄 정의</b> — 헤딩 없이 첫 문단. "무엇인가"를 한 문장~한 문단으로</li>
+    <li><b>## 핵심 특징 / 직관 / 구조</b> — 개념 성격에 맞는 이름으로. 불릿 또는 코드블록</li>
+    <li><b>## 비교 / 예시</b> — 유사 개념과의 차이는 표로, 동작 예시는 코드블록으로</li>
+    <li><b>## 왜 이런가 / 한계</b> — 심화 설명, 흔한 오해, 다음에 이어질 개념에 대한 힌트</li>
+  </ol>
+  <p style="margin:8px 0 0;font-size:12.5px;color:var(--ink2)">
+  강제하지 않는 이유: Phase 1 목적은 "저장할 수 있는가"였고(DOC-05 FEAT-06),
+  구조를 스키마로 못박으면 개념 성격에 안 맞는 템플릿을 억지로 채우게 된다.
+  실사용 검증 이후 특정 섹션(예: 함정·오해)이 검색·퀴즈 생성에 실제로 유용하다고 확인되면
+  그때 필드로 승격하는 걸 고려한다 (Phase 3 검색, Phase 4 퀴즈 자동 출제와 연결될 여지).</p>
+</div>
+
+<div class="spec">
   <div class="spec-hd"><span>인박스 등록</span><span class="id">F1.1 · Must · Phase 2</span></div>
   <div class="spec-bd">
     <table>

@@ -67,11 +67,19 @@ pre code{background:none;border:none;color:inherit;padding:0}
 </div>
 
 <table class="meta">
-  <tr><td>문서 ID</td><td>DOC-01-SD</td><td>버전</td><td>v1.0</td></tr>
-  <tr><td>작성일</td><td>2026-08-06</td><td>상태</td><td>초안 검토 요청</td></tr>
+  <tr><td>문서 ID</td><td>DOC-01-SD</td><td>버전</td><td>v2.0</td></tr>
+  <tr><td>작성일</td><td>2026-08-06</td><td>상태</td><td>최신 (스택 반영)</td></tr>
   <tr><td>작성자</td><td>SOO</td><td>분류</td><td>기술 설계 산출물</td></tr>
-  <tr><td>관련 문서</td><td colspan="3">DOC-02-FS 기능명세서 · DOC-03-UI 화면설계서</td></tr>
+  <tr><td>관련 문서</td><td colspan="3">DOC-02-FS 기능명세서 · DOC-03-UI 화면설계서 · DOC-M 프로젝트기준서</td></tr>
 </table>
+
+<div class="callout warn">
+  <b>v2.0 개정 (2026-08-12)</b>
+  최초 작성 시점(08-06)엔 Python + FastAPI + React 기준이었으나, AD-01 결정으로
+  <b>Java 21 + Spring Boot 4.1 + Thymeleaf + H2</b>로 스택이 바뀌었다.
+  본 문서는 그 변경을 반영해 개정했다. 아키텍처·계층 책임·핵심 엔진 설계 등
+  <b>스택에 무관한 부분은 원안을 그대로 유지</b>했고, 프레임워크에 종속된 부분만 고쳤다.
+</div>
 
 <div class="toc">
   <b>목차</b>
@@ -139,22 +147,23 @@ pre code{background:none;border:none;color:inherit;padding:0}
 <pre class="mermaid">
 flowchart TB
     subgraph CLIENT["클라이언트"]
-        UI["React + TypeScript SPA"]
+        UI["브라우저<br/>서버 렌더링 HTML"]
     end
 
-    subgraph SERVER["애플리케이션 서버 · FastAPI"]
-        API["REST API Layer"]
+    subgraph SERVER["Spring Boot 단일 애플리케이션"]
+        TH["Thymeleaf 템플릿"]
+        API["Controller<br/>화면 · REST"]
         subgraph ENGINE["도메인 엔진"]
             SE["검색 엔진<br/>역색인 · BM25"]
             RE["복습 엔진<br/>SM-2"]
             GE["그래프 엔진<br/>위상정렬"]
             CE["콘텐츠 엔진<br/>수집 · 생성"]
         end
-        SCH["배치 스케줄러<br/>APScheduler"]
+        SCH["배치 스케줄러<br/>Spring @Scheduled"]
     end
 
     subgraph STORE["저장소"]
-        DB[("SQLite<br/>원문 · 메타")]
+        DB[("H2 파일<br/>원문 · 메타")]
         IDX[("역색인<br/>메모리 + 스냅샷")]
     end
 
@@ -163,7 +172,7 @@ flowchart TB
         WEB["RSS · YouTube · 웹"]
     end
 
-    UI -->|JSON over HTTP| API
+    UI -->|HTML| TH --> API
     API --> SE & RE & GE & CE
     SCH --> RE & CE
     SE <--> IDX
@@ -186,12 +195,12 @@ flowchart TB
 <div class="fig">
 <pre class="mermaid">
 flowchart TB
-    L1["<b>Presentation</b><br/>화면 · 라우팅 · 상태관리"]
-    L2["<b>API</b><br/>요청 검증 · 직렬화 · 예외처리"]
+    L1["<b>Presentation</b><br/>Thymeleaf 템플릿 · 서버 렌더링"]
+    L2["<b>Controller</b><br/>요청 검증 · 폼 바인딩 · 예외처리"]
     L3["<b>Service</b><br/>유스케이스 조합 · 트랜잭션 경계"]
     L4["<b>Domain Engine</b><br/>검색 · 복습 · 그래프 · 콘텐츠"]
-    L5["<b>Repository</b><br/>영속성 추상화"]
-    L6["<b>Infrastructure</b><br/>SQLite · 색인파일 · 외부 API"]
+    L5["<b>Repository</b><br/>Spring Data JPA"]
+    L6["<b>Infrastructure</b><br/>H2 파일 · 색인파일 · 외부 API"]
 
     L1 --> L2 --> L3 --> L4 --> L5 --> L6
 </pre>
@@ -201,10 +210,10 @@ flowchart TB
 <h3>3.1 계층 책임</h3>
 <table class="data">
   <tr><th style="width:130px">계층</th><th>책임</th><th>금지 사항</th></tr>
-  <tr><td>API</td><td>HTTP 관심사만 처리. 요청/응답 스키마 정의</td><td>비즈니스 로직 포함 금지</td></tr>
+  <tr><td>Controller</td><td>HTTP·화면 관심사만 처리. 폼 바인딩, 요청/응답 DTO 정의</td><td>비즈니스 로직 포함 금지</td></tr>
   <tr><td>Service</td><td>여러 엔진·저장소를 묶어 하나의 유스케이스 완성</td><td>HTTP 객체 직접 참조 금지</td></tr>
   <tr><td>Domain Engine</td><td>순수 알고리즘. 입출력이 명확한 함수 집합</td><td>DB·네트워크 직접 접근 금지</td></tr>
-  <tr><td>Repository</td><td>SQL 및 색인 파일 I/O 캡슐화</td><td>도메인 규칙 판단 금지</td></tr>
+  <tr><td>Repository</td><td>Spring Data JPA 및 색인 파일 I/O 캡슐화</td><td>도메인 규칙 판단 금지</td></tr>
 </table>
 
 <div class="callout ok">
@@ -219,22 +228,25 @@ flowchart TB
 
 <table class="data">
   <tr><th style="width:110px">구분</th><th style="width:200px">선택</th><th>선정 근거</th></tr>
-  <tr><td rowspan="4">프론트엔드</td><td>React 18 + TypeScript</td><td>생태계·자료가 풍부하고 타입 안정성 확보</td></tr>
-  <tr><td>Vite</td><td>빠른 개발 서버, 설정 부담 최소</td></tr>
-  <tr><td>TanStack Query</td><td>서버 상태 캐싱·동기화 표준. 검색/목록 화면에 직접적 이득</td></tr>
-  <tr><td>Tailwind CSS</td><td>디자인 시스템 없이도 일관된 UI를 빠르게 구성</td></tr>
-  <tr><td rowspan="3">백엔드</td><td>Python 3.12 + FastAPI</td><td>텍스트·알고리즘 구현 가독성 최상, OpenAPI 자동 생성</td></tr>
-  <tr><td>Pydantic v2</td><td>요청/응답 스키마 검증 일원화</td></tr>
-  <tr><td>APScheduler</td><td>일일 배치 실행. 별도 인프라 불필요</td></tr>
-  <tr><td rowspan="2">저장소</td><td>SQLite + FTS 미사용</td><td>단일 파일로 운영 간편. <b>FTS를 쓰지 않는 것이 요구사항</b></td></tr>
-  <tr><td>역색인 스냅샷 (JSON/pickle)</td><td>메모리 색인을 주기적으로 디스크에 직렬화</td></tr>
-  <tr><td>시각화</td><td>React Flow · Recharts</td><td>학습 지도 그래프 및 통계 차트</td></tr>
+  <tr><td rowspan="2">언어·프레임워크</td><td>Java 21 (Temurin, LTS)</td><td>실무 경험 재사용, 인텔리제이 중심 작업 환경과 부합 (AD-01)</td></tr>
+  <tr><td>Spring Boot 4.1.0</td><td>Web · Data JPA · Validation을 하나의 런타임으로 통합</td></tr>
+  <tr><td>빌드</td><td>Gradle 9.5.1 (Groovy DSL)</td><td>wrapper 포함, 별도 설치 불필요</td></tr>
+  <tr><td>화면</td><td>Thymeleaf 서버 렌더링</td><td>프론트·백엔드를 한 프로젝트로 묶어 빌드·배포 단순화 (AD-10)</td></tr>
+  <tr><td>ORM</td><td>Spring Data JPA / Hibernate</td><td>Repository 계층의 SQL을 표준 인터페이스로 캡슐화</td></tr>
+  <tr><td>검증</td><td>Bean Validation (Jakarta)</td><td>DTO에 제약조건을 선언적으로 부여, Controller는 검증 로직을 갖지 않음</td></tr>
+  <tr><td>마크다운</td><td>commonmark-java 0.22.0 + gfm-tables</td><td>본문 렌더링. raw HTML은 이스케이프해 XSS 차단</td></tr>
+  <tr><td>배치</td><td>Spring <code>@Scheduled</code></td><td>일일 배치 실행 (Phase 4). 별도 인프라 불필요</td></tr>
+  <tr><td rowspan="2">저장소</td><td>H2 파일 모드, 전문검색 기능 미사용</td><td>단일 파일로 운영 간편. SQLite는 Spring 공식 dialect가 없어 제외 (AD-11).
+      <b>내장 전문검색 기능을 쓰지 않는 것이 요구사항</b></td></tr>
+  <tr><td>역색인 스냅샷 (JSON)</td><td>메모리 색인을 주기적으로 디스크에 직렬화</td></tr>
+  <tr><td>시각화</td><td>미정 (Phase 5에서 결정)</td><td>학습 지도 그래프는 Thymeleaf 페이지에 임베드할 경량 JS 라이브러리(예: vis.js, D3)로 렌더링 예정</td></tr>
+  <tr><td>기타</td><td>Lombok</td><td>엔티티·DTO의 보일러플레이트 축소</td></tr>
 </table>
 
 <div class="callout warn">
   <b>의도적 제약</b>
-  SQLite에는 FTS5 전문검색이 내장되어 있고, 이를 쓰면 검색 기능을 수십 줄로 끝낼 수 있다.
-  <b>본 프로젝트에서는 이를 금지한다.</b> 검색 엔진을 직접 만드는 것이 목적이기 때문이다.
+  H2에는 전문검색 확장을 붙일 수 있고, Elasticsearch 같은 외부 검색엔진도 쉽게 연동할 수 있다.
+  <b>본 프로젝트에서는 이를 금지한다.</b> 검색 엔진을 직접 만드는 것이 목적이기 때문이다 (AD-02).
   단, 성능 비교 실험 목적의 참조 구현으로는 허용한다.
 </div>
 
@@ -255,82 +267,82 @@ erDiagram
     TERM ||--o{ POSTING : "출현"
 
     CONCEPT {
-        int id PK
-        string title
-        string slug UK
-        string category
-        text body_md
-        string status
-        datetime created_at
-        datetime updated_at
+        Long id PK
+        String title
+        String slug UK
+        String category
+        String body_md
+        Enum status
+        DateTime created_at
+        DateTime updated_at
     }
     CONCEPT_LINK {
-        int from_id FK
-        int to_id FK
-        string type
+        Long from_id FK
+        Long to_id FK
+        Enum type
     }
     INBOX_ITEM {
-        int id PK
-        text raw_text
-        string url
-        text note
-        string status
-        json enriched
-        int promoted_concept_id FK
-        datetime created_at
+        Long id PK
+        String raw_text
+        String url
+        String note
+        Enum status
+        String enriched
+        Long promoted_concept_id FK
+        DateTime created_at
     }
     RESOURCE {
-        int id PK
-        int concept_id FK
-        string url
-        string title
-        string type
-        json meta
-        string source
+        Long id PK
+        Long concept_id FK
+        String url
+        String title
+        String type
+        String meta
+        String source
     }
     EXERCISE {
-        int id PK
-        int concept_id FK
-        text prompt
-        text starter_code
-        text solution
-        string lang
+        Long id PK
+        Long concept_id FK
+        String prompt
+        String starter_code
+        String solution
+        String lang
     }
     QUIZ_ITEM {
-        int id PK
-        int concept_id FK
-        string type
-        text question
-        json choices
-        text answer
-        text explanation
-        string origin
+        Long id PK
+        Long concept_id FK
+        Enum type
+        String question
+        String choices
+        String answer
+        String explanation
+        Enum origin
     }
     ATTEMPT {
-        int id PK
-        int quiz_item_id FK
-        bool is_correct
-        datetime answered_at
+        Long id PK
+        Long quiz_item_id FK
+        boolean is_correct
+        DateTime answered_at
         int elapsed_ms
     }
     REVIEW_STATE {
-        int concept_id PK
-        float ease_factor
+        Long concept_id PK
+        double ease_factor
         int interval_days
-        date due_date
+        Date due_date
         int repetitions
         int lapses
     }
     TERM {
-        int id PK
-        string term UK
+        Long id PK
+        String term UK
         int doc_freq
     }
     POSTING {
-        int term_id FK
-        int concept_id FK
+        Long term_id FK
+        Long concept_id FK
         int tf
-        json positions
+        String positions
     }
 </pre>
 <div class="fig-cap">그림 5-1. 개체 관계도 (ERD)</div>
@@ -347,7 +359,8 @@ erDiagram
       AI 생성 문항의 정답률을 별도 추적해 품질을 감시.</td></tr>
   <tr><td><code>posting.positions</code></td><td>단어 출현 위치 배열. 구문 검색과 검색어 하이라이트에 사용.</td></tr>
   <tr><td>정규화 수준</td><td>3NF 기준. 단 <code>enriched</code>·<code>meta</code>·<code>choices</code>는
-      스키마 변동이 잦아 JSON 컬럼으로 유연성 확보.</td></tr>
+      스키마 변동이 잦아 <code>@Lob String</code> 컬럼에 JSON 문자열로 저장해 유연성 확보
+      (H2는 네이티브 JSON 타입이 없어 직렬화 문자열로 취급).</td></tr>
 </table>
 
 <h3>5.2 사이클 방지 제약</h3>
@@ -499,32 +512,35 @@ flowchart LR
 sequenceDiagram
     autonumber
     actor U as 사용자
-    participant FE as React
-    participant API as FastAPI
+    participant TH as Thymeleaf/브라우저
+    participant C as Controller
+    participant SV as Service
     participant CE as 콘텐츠 엔진
     participant SE as 검색 엔진
-    participant DB as SQLite
+    participant DB as H2
 
-    U->>FE: 주제 또는 URL 입력
-    FE->>API: POST /inbox
-    API->>DB: inbox_item 저장 (status=inbox)
-    API-->>FE: 201 Created
-    Note over FE,U: 즉시 응답 — 마찰 최소화
+    U->>TH: 주제 또는 URL 입력
+    TH->>C: POST /inbox
+    C->>SV: register(form)
+    SV->>DB: inbox_item 저장 (status=inbox)
+    SV-->>TH: 302 리다이렉트
+    Note over TH,U: 즉시 응답 — 마찰 최소화
 
-    API->>CE: 비동기 보강 작업 등록
+    SV->>CE: 비동기 보강 작업 등록
     CE->>CE: OG 태그 파싱 · 키워드 추출
     CE->>SE: 유사 개념 검색
     SE-->>CE: 후보 개념 목록
     CE->>DB: enriched 갱신 (status=triaged)
 
-    U->>FE: 승격 버튼 클릭
-    FE->>API: POST /inbox/{id}/promote
-    API->>CE: 본문 초안 + 퀴즈 생성 요청
-    CE-->>API: 초안 데이터
-    API->>DB: concept 생성 (status=draft)
-    API->>DB: review_state 초기화
-    API->>SE: 색인 갱신
-    API-->>FE: 개념 상세로 이동
+    U->>TH: 승격 버튼 클릭
+    TH->>C: POST /inbox/{id}/promote
+    C->>SV: promote(id)
+    SV->>CE: 본문 초안 + 퀴즈 생성 요청
+    CE-->>SV: 초안 데이터
+    SV->>DB: concept 생성 (status=draft)
+    SV->>DB: review_state 초기화
+    SV->>SE: 색인 갱신
+    SV-->>TH: 개념 상세로 이동
     Note over U: 사용자가 초안 검수 후 published 전환
 </pre>
 <div class="fig-cap">그림 7-1. 인박스 캡처 → 개념 승격 시퀀스</div>
@@ -536,15 +552,15 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     actor U as 사용자
-    participant FE as React
-    participant API as FastAPI
+    participant TH as Thymeleaf/브라우저
+    participant C as Controller
     participant SE as 검색 엔진
     participant IDX as 역색인
-    participant DB as SQLite
+    participant DB as H2
 
-    U->>FE: 검색어 입력
-    FE->>API: GET /search?q=...
-    API->>SE: search(query)
+    U->>TH: 검색어 입력
+    TH->>C: GET /search?q=...
+    C->>SE: search(query)
     SE->>SE: 질의 토큰화
     SE->>IDX: postings 조회
     IDX-->>SE: 후보 문서 ID 집합
@@ -552,9 +568,9 @@ sequenceDiagram
     SE->>DB: 상위 N개 메타 조회
     DB-->>SE: 제목 · 카테고리 · 요약
     SE->>SE: 스니펫 추출 · 하이라이트
-    SE-->>API: 결과 목록 + 점수
-    API-->>FE: 200 OK
-    FE->>U: 결과 렌더링
+    SE-->>C: 결과 목록 + 점수
+    C-->>TH: 200 OK (모델 바인딩)
+    TH->>U: 결과 렌더링
 </pre>
 <div class="fig-cap">그림 7-2. 검색 처리 시퀀스</div>
 </div>
@@ -564,11 +580,11 @@ sequenceDiagram
 <pre class="mermaid">
 sequenceDiagram
     autonumber
-    participant SCH as 스케줄러
+    participant SCH as 스케줄러<br/>@Scheduled
     participant RE as 복습 엔진
     participant CE as 콘텐츠 엔진
     participant SE as 검색 엔진
-    participant DB as SQLite
+    participant DB as H2
 
     Note over SCH: 매일 06:00 실행
     SCH->>RE: 오늘 due 개념 조회
@@ -602,7 +618,8 @@ sequenceDiagram
   <li>상태 변경을 유발하는 특수 동작만 하위 경로 사용 (<code>/promote</code>, <code>/answer</code>)</li>
   <li>목록 응답은 <code>{ items, total, page }</code> 형태로 통일</li>
   <li>오류 응답은 <code>{ code, message, detail }</code> 형태로 통일</li>
-  <li>모든 스키마는 Pydantic 모델로 정의하여 OpenAPI 자동 생성</li>
+  <li>요청·응답은 자바 클래스 DTO로 정의하고 Bean Validation(<code>@NotBlank</code> 등)으로 검증.
+      화면 경로는 Thymeleaf 폼 바인딩, <code>/api/**</code> 경로는 <code>@RestController</code>로 분리 제공</li>
 </ul>
 
 <h3>8.2 주요 엔드포인트</h3>
@@ -634,7 +651,7 @@ sequenceDiagram
   <tr><td>인박스 등록</td><td>100ms 이내 응답</td><td>보강 작업을 비동기 분리하여 보장</td></tr>
   <tr><td>색인 재구축</td><td>1만 문서 30초 이내</td><td>배치 로그 기록</td></tr>
   <tr><td>데이터 보존</td><td>일 1회 백업, 7세대 보관</td><td>배치에서 DB 파일 복사</td></tr>
-  <tr><td>테스트 커버리지</td><td>도메인 엔진 80% 이상</td><td>pytest + coverage</td></tr>
+  <tr><td>테스트 커버리지</td><td>도메인 엔진 80% 이상</td><td>JUnit 5 + Jacoco</td></tr>
   <tr><td>알고리즘 검증</td><td>BM25·SM-2 단위 테스트 필수</td><td>알려진 입출력 케이스로 검증</td></tr>
   <tr><td>실습 실행</td><td>타임아웃 5초, 메모리 제한</td><td>서브프로세스 격리 · 리소스 제한</td></tr>
 </table>
