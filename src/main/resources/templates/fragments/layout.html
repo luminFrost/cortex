@@ -21,34 +21,37 @@
   <div class="searchbar" title="Phase 3에서 제공">개념 검색… (Phase 3)</div>
 
   <div class="topbar-actions">
-    <span class="phase-chip">Phase 1 · 기반 구축</span>
+    <span class="phase-chip">Phase 2 · 캡처 확보</span>
     <a class="btn btn-primary btn-sm" th:href="@{/concepts/new}">+ 새 개념</a>
   </div>
 </div>
 
 <!-- ═══════════ 좌측 내비 ═══════════ -->
-<nav th:fragment="sidenav(activeCategory)" class="sidenav">
+<!-- page: 최상위 메뉴 중 활성 항목 ('concepts' | 'inbox'). activeCategory는 page=='concepts'일 때만 쓰인다 -->
+<nav th:fragment="sidenav(page, activeCategory)" class="sidenav">
   <div class="nav-label">MAIN</div>
 
   <span class="nav-item disabled" title="Phase 4에서 제공">오늘 <span class="count">P4</span></span>
-  <span class="nav-item disabled" title="Phase 2에서 제공">인박스 <span class="count">P2</span></span>
-  <a class="nav-item active" th:href="@{/concepts}">개념</a>
+  <a class="nav-item" th:classappend="${page == 'inbox'} ? ' active' : ''" th:href="@{/inbox}">인박스</a>
+  <a class="nav-item" th:classappend="${page == 'concepts'} ? ' active' : ''" th:href="@{/concepts}">개념</a>
   <span class="nav-item disabled" title="Phase 5에서 제공">학습 지도 <span class="count">P5</span></span>
   <span class="nav-item disabled" title="Phase 6에서 제공">통계 <span class="count">P6</span></span>
 
-  <div class="nav-label">CATEGORY</div>
+  <th:block th:if="${page == 'concepts'}">
+    <div class="nav-label">CATEGORY</div>
 
-  <a class="nav-item"
-     th:classappend="${activeCategory == null} ? ' active' : ''"
-     th:href="@{/concepts}">전체</a>
+    <a class="nav-item"
+       th:classappend="${activeCategory == null} ? ' active' : ''"
+       th:href="@{/concepts}">전체</a>
 
-  <a th:each="cat : ${categories}"
-     class="nav-item"
-     th:classappend="${activeCategory != null and activeCategory == cat.name()} ? ' active' : ''"
-     th:href="@{/concepts(category=${cat.name()})}">
-    <span th:text="${cat.name()}">카테고리</span>
-    <span class="count" th:text="${cat.count()}">0</span>
-  </a>
+    <a th:each="cat : ${categories}"
+       class="nav-item"
+       th:classappend="${activeCategory != null and activeCategory == cat.name()} ? ' active' : ''"
+       th:href="@{/concepts(category=${cat.name()})}">
+      <span th:text="${cat.name()}">카테고리</span>
+      <span class="count" th:text="${cat.count()}">0</span>
+    </a>
+  </th:block>
 </nav>
 
 </body>

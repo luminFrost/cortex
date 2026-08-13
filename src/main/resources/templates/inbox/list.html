@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('인박스')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<nav th:replace="~{fragments/layout :: sidenav('inbox', null)}"></nav>
+
+<main class="main">
+
+  <div class="page-head">
+    <h1>인박스</h1>
+    <span class="sub">궁금한 걸 놓치지 않고 담아둡니다</span>
+  </div>
+
+  <!-- ── 퀵 입력창 (원칙 P1) ── -->
+  <form method="post" th:action="@{/inbox}" th:object="${form}" class="inbox-capture">
+    <input type="text" th:field="*{input}" placeholder="무엇이 궁금한가요? 주제나 URL을 붙여넣고 Enter" autofocus autocomplete="off">
+    <div class="error" th:if="${#fields.hasErrors('input')}" th:errors="*{input}">오류</div>
+  </form>
+
+  <!-- ── 상태 칩 ── -->
+  <div class="inbox-chips">
+    <a class="chip" th:classappend="${activeStatus.name() == 'INBOX'} ? ' active' : ''"
+       th:href="@{/inbox(status='INBOX')}">미처리 <span th:text="${counts.inbox()}">0</span></a>
+    <span class="chip disabled" title="Phase 2 · FEAT-08에서 제공">처리 준비 <span class="later">F1.2</span></span>
+    <a class="chip" th:classappend="${activeStatus.name() == 'ARCHIVED'} ? ' active' : ''"
+       th:href="@{/inbox(status='ARCHIVED')}">보관함 <span th:text="${counts.archived()}">0</span></a>
+  </div>
+
+  <!-- ── 목록 ── -->
+  <div class="inbox-list" th:if="${!items.isEmpty()}">
+    <div class="inbox-item" th:each="item : ${items}">
+      <div class="content">
+        <div class="text" th:text="${item.display()}">항목</div>
+        <div class="time" th:text="${#temporals.format(item.createdAt(), 'yyyy-MM-dd HH:mm')}">시각</div>
+      </div>
+      <div class="actions">
+        <form method="post" th:if="${activeStatus.name() == 'INBOX'}"
+              th:action="@{/inbox/{id}/archive(id=${item.id()})}">
+          <button type="submit" class="btn btn-sm">보관</button>
+        </form>
+        <form method="post" th:action="@{/inbox/{id}/delete(id=${item.id()})}"
+              onsubmit="return confirm('이 항목을 삭제할까요?');">
+          <button type="submit" class="btn btn-sm btn-danger">삭제</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 빈 상태 (원칙 P6) ── -->
+  <div class="empty" th:if="${items.isEmpty()}">
+    <h3 th:if="${activeStatus.name() == 'INBOX'}">아직 담은 게 없어요</h3>
+    <h3 th:unless="${activeStatus.name() == 'INBOX'}">여기에는 항목이 없어요</h3>
+    <p th:if="${activeStatus.name() == 'INBOX'}">위 입력창에 궁금한 걸 적고 Enter를 눌러보세요.</p>
+  </div>
+
+</main>
+</body>
+</html>

@@ -10,4 +10,8 @@ public class NotFoundException extends RuntimeException {
     public static NotFoundException concept(Long id) {
         return new NotFoundException("개념을 찾을 수 없습니다. id=" + id);
     }
+
+    public static NotFoundException inboxItem(Long id) {
+        return new NotFoundException("인박스 항목을 찾을 수 없습니다. id=" + id);
+    }
 }

@@ -171,17 +171,30 @@ a{color:inherit;text-decoration:none}
 .field-row{display:flex; gap:14px}
 .field-row .field{flex:1}
 .field .error{color:var(--danger); font-size:12px; margin-top:4px}
-.editor-split{display:flex; gap:16px; align-items:stretch}
-.editor-split > *{flex:1; min-width:0}
-.editor-split textarea{
-  min-height:420px; resize:vertical; line-height:1.7;
+.field .field-hint{font-size:12px; color:var(--ink3); margin-top:8px; line-height:1.6}
+
+/* 본문 에디터 — 툴바+textarea를 한 덩어리로 묶어 하나의 컴포넌트처럼 보이게 한다 */
+.editor-box{
+  border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;
+  transition:border-color .15s, box-shadow .15s;
+}
+.editor-box:focus-within{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.editor-toolbar{
+  display:flex; gap:3px; padding:8px; flex-wrap:wrap;
+  background:var(--soft); border-bottom:1px solid var(--line);
+}
+.tb-btn{
+  height:30px; padding:0 12px; border:1px solid transparent; border-radius:6px;
+  background:transparent; color:var(--ink2); font-size:12.5px; font-weight:600;
+  cursor:pointer; font-family:inherit;
+}
+.tb-btn:hover{background:#fff; border-color:var(--line)}
+.editor-box textarea#bodyMd{
+  display:block; width:100%; min-height:62vh; resize:vertical; border:none; border-radius:0;
+  padding:18px 20px; line-height:1.75;
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13.5px;
 }
-.preview-pane{
-  border:1px solid var(--line); border-radius:8px; padding:16px 20px; overflow-y:auto;
-  max-height:560px; background:var(--soft);
-}
-.preview-pane .markdown{font-size:14px}
+.editor-box textarea#bodyMd:focus{outline:none; box-shadow:none; border-color:transparent}
 .form-actions{display:flex; gap:8px; align-items:center; padding-top:6px}
 .form-actions .spacer{margin-left:auto}
 
@@ -192,6 +205,41 @@ a{color:inherit;text-decoration:none}
   font-size:13px; font-family:inherit; background:#fff; color:var(--ink2);
 }
 .chip-clear{font-size:12px; color:var(--accent); font-weight:600}
+
+/* ── 인박스 (SCR-02, DOC-06 FEAT-07) ── */
+.inbox-capture{margin:4px 0 18px}
+.inbox-capture input[type=text]{
+  width:100%; height:52px; border:1px solid var(--line); border-radius:12px; padding:0 20px;
+  font-size:16px; font-family:inherit; color:var(--ink); background:#fff;
+}
+.inbox-capture input[type=text]:focus{
+  outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);
+}
+.inbox-capture .error{color:var(--danger); font-size:12px; margin-top:6px}
+
+.inbox-chips{display:flex; gap:8px; margin-bottom:18px}
+.chip{
+  display:inline-flex; align-items:center; gap:5px; height:30px; padding:0 13px;
+  border:1px solid var(--line); border-radius:20px; background:#fff; color:var(--ink2);
+  font-size:12.5px; font-weight:600;
+}
+.chip.active{background:var(--accent-soft); border-color:#c2d3fb; color:var(--accent)}
+.chip.disabled{color:var(--idle); background:var(--idle-soft); cursor:not-allowed}
+.chip .later{font-size:9.5px; color:var(--idle); font-weight:700}
+
+.inbox-list{display:flex; flex-direction:column; gap:10px}
+.inbox-item{
+  display:flex; align-items:center; gap:14px; border:1px solid var(--line); border-radius:11px;
+  padding:13px 16px; background:#fff;
+}
+.inbox-item:hover{border-color:#c9d3e6; background:var(--soft)}
+.inbox-item .content{flex:1; min-width:0}
+.inbox-item .text{
+  font-size:14.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.inbox-item .time{font-size:11.5px; color:var(--ink3); margin-top:2px}
+.inbox-item .actions{display:flex; gap:6px; flex:none}
+.inbox-item .actions form{display:inline}
 
 /* ── 페이지네이션 ── */
 .pagination{display:flex; gap:6px; justify-content:center; margin-top:26px}
@@ -214,5 +262,4 @@ a{color:inherit;text-decoration:none}
   .main{margin-left:0; padding:calc(var(--top-h) + 20px) 18px 60px}
   .detail-body{flex-direction:column}
   .detail-side{width:100%; position:static}
-  .editor-split{flex-direction:column}
 }

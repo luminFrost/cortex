@@ -4,7 +4,7 @@
 <body>
 
 <div th:replace="~{fragments/layout :: topbar}"></div>
-<nav th:replace="~{fragments/layout :: sidenav(${activeCategory})}"></nav>
+<nav th:replace="~{fragments/layout :: sidenav('concepts', ${activeCategory})}"></nav>
 
 <main class="main">
 
