@@ -46,9 +46,8 @@
 | 마크다운 | commonmark-java 0.22.0 (+ gfm-tables) |
 | 기타 | Lombok, Bean Validation |
 
-> **주의** — 설계 문서 DOC-01/04/05는 아직 Python + FastAPI + React 기준으로 쓰여 있다.
-> 2026-08-11에 Java + Spring Boot + Thymeleaf로 변경했고 문서 반영은 아직 안 됐다.
-> **코드가 정답이고 그 세 문서는 스택 부분이 낡았다.** (관리대장에 `수정필요`로 표시됨)
+> 2026-08-11에 Python + FastAPI + React → Java + Spring Boot + Thymeleaf로 스택을 변경했고(AD-01),
+> 2026-08-12에 DOC-01/04/05를 이 스택 기준으로 개정했다. 설계 산출물은 모두 최신 상태다.
 
 ---
 
@@ -65,12 +64,18 @@ com.cortex
 │   ├── init/        DataSeeder (초기 시드 5건)
 │   ├── markdown/    MarkdownRenderer (commonmark, raw HTML 이스케이프)
 │   └── web/         HomeController, GlobalExceptionHandler
-└── concept/         개념 — 이 시스템의 중심 엔티티
-    ├── domain/      Concept, ConceptStatus, ConceptLink, LinkType, ConceptLinkId
-    ├── repository/  ConceptRepository, ConceptLinkRepository
-    ├── service/     ConceptService, SlugGenerator
-    ├── dto/         ConceptForm, ConceptSummary, ConceptDetail
-    └── controller/  ConceptController(화면), ConceptApiController(REST)
+├── concept/         개념 — 이 시스템의 중심 엔티티
+│   ├── domain/      Concept, ConceptStatus, ConceptLink, LinkType, ConceptLinkId
+│   ├── repository/  ConceptRepository, ConceptLinkRepository
+│   ├── service/     ConceptService, SlugGenerator
+│   ├── dto/         ConceptForm, ConceptSummary, ConceptDetail
+│   └── controller/  ConceptController(화면), ConceptApiController(REST)
+└── inbox/           인박스 — Phase 2, FEAT-07
+    ├── domain/      InboxItem, InboxStatus
+    ├── repository/  InboxItemRepository
+    ├── service/     InboxService, UrlClassifier
+    ├── dto/         InboxCaptureForm, InboxItemSummary
+    └── controller/  InboxController
 ```
 
 `engines/` 패키지는 Phase 3부터 생긴다 — 검색 · 복습 · 그래프 엔진이 들어갈 자리다.
@@ -86,6 +91,7 @@ com.cortex
 /api/concepts/**      REST (Phase 3 검색·Phase 5 그래프가 쓸 계약)
 /api/health           헬스체크
 /h2-console           H2 콘솔
+/inbox                인박스 목록 · 퀵 캡처 · 상태 필터(미처리/보관함) · 보관 · 삭제 (Phase 2, FEAT-07 완료)
 ```
 
 ---
@@ -102,11 +108,12 @@ com.cortex
 |------|------|------|
 | `MASTER_프로젝트기준서.html` | **전체 맥락 단일 기준** — 기획·구조·아키텍처·진행·규칙 | 최신 |
 | `00_프로젝트대시보드.html` | 진행률·로드맵·관리대장·의사결정·리스크·다음 액션 | 최신 |
-| `01_시스템설계서.html` | 아키텍처, ERD, 검색·복습·그래프 엔진 설계, 시퀀스 | 스택 부분 낡음 |
+| `01_시스템설계서.html` | 아키텍처, ERD, 검색·복습·그래프 엔진 설계, 시퀀스 | 최신 |
 | `02_기능명세서.html` | 기능 26개 목록, 프로세스 흐름, 상태전이, 인수조건 | 유효 |
 | `03_화면설계서.html` | IA, 화면 11종, 와이어프레임, 디자인 시스템 | 대체로 유효 |
-| `04_개발일정계획서.html` | 공수 산정, 마일스톤, 속도 보정 방식 | 스택 부분 낡음 |
-| `05_피처개발명세_Phase1.html` | Phase 1 피처별 화면·API·DB·구현순서·DoD | 스택 부분 낡음 |
+| `04_개발일정계획서.html` | 공수 산정, 마일스톤, 속도 보정 방식 | 최신 |
+| `05_피처개발명세_Phase1.html` | Phase 1 피처별 화면·API·DB·구현순서·DoD | 최신 (완료 기록으로 전환) |
+| `06_피처개발명세_Phase2.html` | Phase 2 — FEAT-07(인박스 등록) 상세, FEAT-08~10 밑그림 | 착수중 |
 
 대시보드의 `PROJECT` 객체(파일 상단 JS)만 고치면 전체가 다시 렌더링된다.
 진척률·완료 개수는 자동 계산되므로 직접 쓰지 않는다.
@@ -175,7 +182,7 @@ com.cortex
 
 ```bash
 ./gradlew bootRun     # http://localhost:8080
-./gradlew test        # 테스트 (현재 16건)
+./gradlew test        # 테스트 (현재 25건)
 ./gradlew build       # 전체 빌드
 ```
 
@@ -190,7 +197,7 @@ DB 파일(`data/`)은 git에 올리지 않는다. 지우고 재기동하면 시�
 | Phase | 내용 | 공수 | 상태 |
 |-------|------|------|------|
 | 1 | 기반 구축 — 개념 CRUD, 목록·상세·편집 | 36h | **완료** (2026-08-11) |
-| 2 | 캡처 확보 — 학습 인박스, URL 메타 자동수집, 개념 승격 | 32h | 다음 |
+| 2 | 캡처 확보 — 학습 인박스, URL 메타 자동수집, 개념 승격 | 32h | **진행중** (FEAT-07 완료) |
 | 3 | **검색 완성** — 토크나이저·역색인·BM25 (1차 릴리스) | 57h | 예정 |
 | 4 | 학습 루프 — 퀴즈, SM-2 복습, 오늘의 학습, 일일 배치 | 42h | 예정 |
 | 5 | **지식 그래프** — 개념 관계, 위상정렬 학습경로, 시각화 | 36h | 예정 |
@@ -207,34 +214,133 @@ DB 파일(`data/`)은 git에 올리지 않는다. 지우고 재기동하면 시�
 
 <!-- 세션이 끝날 때 이 구역을 갱신한다. 다음 세션의 시작점이 된다. -->
 
-**현재 상태 (2026-08-11 기준)**
+**현재 상태 (2026-08-13 기준)**
 
 Phase 1 완료. 개념을 작성·조회·수정·삭제하고 카테고리·상태로 거를 수 있다.
 마크다운 본문이 표·코드블록까지 렌더링되고 h2에서 목차가 자동 추출된다.
-테스트 16건 통과, 서버 기동 후 13개 시나리오 수동 검증 완료.
+개념 편집 화면(SCR-06)을 실사용 피드백으로 개선(미리보기 제거, 입력 툴바 추가, 본문 영역 확대).
+
+**Phase 2 FEAT-07(인박스 등록) 완료.** `InboxItem`·`InboxStatus`·`UrlClassifier`·`InboxService`·
+`InboxController`·`inbox/list.html` 구현. `/inbox`에서 퀵 입력창에 주제나 URL을 넣으면
+서버(`UrlClassifier`)가 자동 분류해 저장하고, 미처리/보관함 상태 칩으로 걸러본다.
+사이드내비 "인박스" 메뉴 활성화(레이아웃 fragment `sidenav(page, activeCategory)`로 시그니처 변경 —
+`page`가 `'concepts'`/`'inbox'`로 최상위 메뉴 활성 상태를 결정).
+
+테스트 24건 통과(기존 16 + `UrlClassifierTest` 4 + `InboxFlowTest` 4). curl로 등록(텍스트/URL)·
+빈값 검증·보관·삭제 전 경로 확인 완료.
 
 구현 확인된 동작: 한글 제목 `이벤트 루프` → slug `이벤트-루프` / 제목 중복 시 `-2` 접미사 /
-제목 없이 저장 시 폼 재표시 + 입력값 보존 / `<script>` 이스케이프 / 없는 개념 404.
+제목 없이 저장 시 폼 재표시 + 입력값 보존 / `<script>` 이스케이프 / 없는 개념 404 /
+`https://…`로 시작하는 인박스 입력은 URL로, 그 외는 텍스트로 자동 분류.
 
 **다음 단계 (우선순위 순)**
 
-1. **직접 써보기** — 개념을 몇 개 실제로 작성하며 불편한 점 수집.
-   Phase 2 범위를 정하는 근거가 된다. 이 단계를 건너뛰고 다음 기능으로 넘어가지 말 것.
-2. **설계 문서 스택 반영** — DOC-01(기술스택·아키텍처·데이터모델), DOC-04(공수 재산정),
-   DOC-05(Spring Boot 기준 재작성). 한 번에 처리한다.
-3. **Phase 2 피처 명세 작성 후 착수** — 학습 인박스.
-   등록(F1.1) → URL 메타 자동수집(F1.2) → 개념 승격(F1.3) → 자료 연결(F2.3).
+1. **인박스 며칠 실제로 써보기** — FEAT-07이 실사용 검증 없이 바로 나온 첫 기능이다.
+   불편한 점이 FEAT-08~10 구체화의 근거가 된다.
+2. **FEAT-08~10 구체화 후 착수** — 지금은 DOC-06 §4·5·6에 밑그림만 있다.
+   URL 메타 자동수집(F1.2) → 개념 승격(F1.3) → 자료 연결(F2.3) 순서.
+3. **Phase 2 완료 시 실측 계수 첫 산출** — Claude 대행이 아닌 사람의 실제 개발 속도를
+   처음 재는 지점. DOC-04 §6에 따라 v1.2로 갱신.
 
 **주의할 점**
 
 - Phase 1은 Claude가 대신 구현했으므로 소요 시간이 실제 개발 속도가 아니다.
-  DOC-04의 실측 계수 보정에 쓸 수 없다. **Phase 3부터가 진짜 속도를 재는 지점이다.**
+  DOC-04의 실측 계수 보정에 쓸 수 없다. **Phase 2가 사람이 실제로 개발하는 첫 단계다.**
+  그 실측 계수는 Phase 3 이후 일정에 반영한다.
 - 개념 상세의 자료·실습·퀴즈·관계 탭은 껍데기만 있다. 해당 Phase에서 채운다.
   지금 미리 만들면 스펙 변경으로 재작업이 발생한다.
+- 인박스 화면(SCR-02)은 퀵 입력창을 하나만 둔다 — URL인지 텍스트인지는 `UrlClassifier`가
+  서버에서 판정한다. BR-05(제목 또는 URL 중 하나만 있어도 성립)를 크로스필드 검증 없이
+  만족시키는 설계 선택이다 (DOC-06 §2.3).
+
+---
+
+## 실사용 피드백 백로그
+
+<!-- 직접 써보며 나온 불편·아이디어를 여기 쌓아둔다. 지금 설계·구현하지 않는다 —
+     Phase를 정할 근거가 쌓일 때까지 목록으로만 남겨둔다 (AD-07 문서는 한 단계 앞서서만). -->
+
+- **개념 편집 화면(SCR-06) 전반** — 지금 상태(툴바+큰 textarea)로 일단 쓸 만하다고 확인(2026-08-12).
+  다만 "이 정도면 끝"으로 못 박지 않는다. 후보로 남겨둔 것:
+  - 이미지 파일 업로드 (지금은 외부 URL만 가능)
+  - 도형·다이어그램 삽입 (mermaid 등 — 지금은 코드블록 텍스트로 우회)
+  - 그 외 편집 경험 전반 (에디터 종류, 단축키 등) — Phase 6 "확장"의 실사용 기반 선별 대상 후보
+
+이 목록은 실사용 검증 단계가 끝나고 Phase 2 범위를 정할 때, 또는 Phase 6 스코프를 잡을 때 다시 꺼내 본다.
+
+## 기술 백로그 (리뷰에서 발견, 급하지 않음)
+
+<!-- 코드 리뷰 중 발견했지만 지금 당장 고칠 이유가 없는 것들. 실제로 문제가 되는 시점(외부 API
+     소비자가 생기거나, 버그로 이어지거나)에 다시 꺼낸다. 2026-08-13 Phase 1·2 리뷰에서 발견. -->
+
+- **`ConceptApiController.update()`(PATCH)에 `@Valid` 없음** — 웹 폼 경로(`ConceptController`)는
+  항상 Bean Validation을 타지만, REST PATCH 경로는 안 탄다. 그래서 `@Size(max=200)` 같은 제약이
+  REST로는 씹힌다. 지금은 이 API를 실제로 쓰는 외부 소비자가 없어 위험이 낮다.
+- **REST API 검증 실패 시 에러 포맷이 규약과 다름** — DOC-01 §8.1은 `{code,message,detail}`을
+  표준으로 정했지만, `@Valid` 실패(`MethodArgumentNotValidException`)는 `GlobalExceptionHandler`가
+  안 잡아서 스프링 기본 400 응답이 나간다. `NotFoundException`만 규약 형식으로 변환되고 있다.
+  Phase 3에서 검색 API를 추가하면서 API 소비자가 실제로 생기는 시점에 같이 정리하면 된다.
 
 ---
 
 ## 작업 로그
+
+### 2026-08-13 (2) — Phase 1·2 검증·리뷰 + 인박스 실사용
+
+- 인박스에 실제 관심 주제 11건 등록 (Python·Docker·Jenkins·AWS·Redis·AI 바이브코딩·
+  AI로 자체 Ops 사이트 구축·NoSQL·알고리즘(CS)·클린 아키텍처·MSA 구축) — FEAT-07 첫 실사용.
+- **1차(Phase 1) 검증·리뷰** — 코드 재검토, DOC-05(v1.1) FEAT-06 절이 오늘 아침의 에디터 개편
+  (미리보기 제거·툴바 추가)을 반영 못 하고 있던 걸 발견해 갱신. `ConceptApiController.update()`(PATCH)에
+  `@Valid`가 없어 REST 경로로는 길이 제한 등이 검증되지 않는다는 걸 확인 — 지금 당장 막을 요구는
+  없어 개선 후보로만 기록(백로그).
+- **2차(Phase 2 FEAT-07) 검증·리뷰** — 코드 재검토 중 실제 버그 발견: `InboxCaptureForm.input`은
+  `@Size(max=1000)`인데 `InboxItem.rawText` 컬럼은 `length=500`이라 501~1000자 텍스트 등록 시
+  저장 단계에서 예외가 날 수 있었다. `rawText` 컬럼을 1000으로 맞춰 즉시 수정, 회귀 테스트 추가.
+  로컬 DB 스키마가 바뀌어 `data/`를 지우고 재기동 — 시드 5건 자동 재생성, 인박스 11건 재등록.
+  DOC-06 §9에 발견·수정 내역과 검증 결과 기록.
+- 테스트 16 → 25건 (기존 16 + UrlClassifier 4 + InboxFlow 4 + 회귀테스트 1). 전건 통과.
+- MASTER KPI(테스트 25건) 갱신.
+
+### 2026-08-13 — 편집 화면 개선 · Phase 2 FEAT-07 구현
+
+- 실사용 피드백 반영(FEAT-06 SCR-06): 미리보기 패널 제거, 입력 보조 툴바 추가
+  (H2·굵게·목록·코드·표·링크·이미지 — 커서 위치에 스니펫 삽입), 툴바+textarea를
+  `.editor-box` 하나로 묶고 본문 입력창을 `62vh`로 확대. 브라우저 캐시 때문에 변경이
+  안 보이는 이슈 있었음 — 하드 리프레시로 해결, 실제 원인은 서버가 이미 최신 CSS를
+  주고 있었음(`curl`로 확인).
+  이 화면은 "이 정도면 끝"으로 못 박지 않기로 함 — 실사용 피드백 백로그에 후보 남김
+  (이미지 업로드, 다이어그램 삽입 등).
+- 이미지 렌더링 확인: `MarkdownRenderer`는 raw HTML만 이스케이프하고 마크다운 자체
+  이미지 문법(`![]()`)은 그대로 렌더링 — 외부 URL 이미지는 코드 변경 없이 이미 동작.
+- **Phase 2 착수.** DOC-06(`06_피처개발명세_Phase2.html`) 작성 —
+  FEAT-07(인박스 등록)은 상세, FEAT-08(URL 메타 자동수집)·FEAT-09(개념 승격)·
+  FEAT-10(자료 연결)은 밑그림만(AD-07). 설계 결정: SCR-02 퀵 입력창을 하나로 유지하고
+  `UrlClassifier`가 URL/텍스트를 서버에서 분류 — BR-05를 크로스필드 검증 없이 만족.
+  MASTER·대시보드 관리대장에 DOC-06 등록, Phase 2를 "진행중"으로 표시.
+- **FEAT-07 구현 완료.** `com.cortex.inbox` 패키지 신규 — `InboxItem`/`InboxStatus`(도메인),
+  `InboxItemRepository`, `UrlClassifier`(순수 함수, `SlugGenerator`와 같은 패턴),
+  `InboxService`(register/list/archive/delete), `InboxController`, `inbox/list.html`.
+  레이아웃 프래그먼트 `sidenav(activeCategory)` → `sidenav(page, activeCategory)`로 시그니처 변경해
+  최상위 메뉴("인박스"/"개념") 활성 상태를 명시적으로 구분 — 기존 concept 템플릿 3곳도 함께 수정.
+  `UrlClassifierTest`·`InboxFlowTest` 작성, 전체 테스트 24건 통과. curl로 등록·검증실패·보관·삭제
+  전 경로 수동 확인. MASTER·대시보드 진행률(51%, 18/35)·테스트 수(24)·Phase 2 상태 갱신.
+
+### 2026-08-12 — 설계 문서 스택 반영
+
+- DOC-01/04/05를 Python+FastAPI+React 기준에서 Java+Spring Boot+Thymeleaf+H2 기준으로 개정
+  (각 v2.0 · v1.1 · v1.1). 실제 소스 코드(`Concept`, `ConceptService`, 템플릿 등)를 근거로
+  DB 스키마·DTO·구현 순서를 다시 썼다. 와이어프레임·DoD·학습 포인트처럼 스택 무관한 내용은 원안 유지.
+- DOC-04에 **Phase 1 실측 제외** 원칙을 명시: Claude 대행 구현이라 소요 시간이 사람의 속도가 아님.
+  실측 계수 산출은 Phase 2 완료 시점으로 미루고, 총 공수·간트차트를 2026-08-12(오늘) 기준으로 재계산.
+- 대시보드(00) 자체의 "아키텍처 한눈에" 다이어그램이 React+FastAPI+SQLite로 남아있던 걸 발견해 수정.
+  문서 상태가 "최신"으로 표시돼 있어도 본문 다이어그램은 별도로 낡을 수 있다는 교훈.
+- MASTER 문서·대시보드 관리대장의 DOC-01/04/05 상태를 `수정필요` → `최신`으로 갱신.
+- 리뷰 중 발견: 개념(Concept) **본문 내부 구조**가 어느 문서에도 정의돼 있지 않았음
+  (바깥쪽 관계 — 본문·자료·실습·퀴즈·복습·연결개념 — 만 있고, 본문 안을 어떻게 짤지는 공백).
+  DOC-02 §6에 F2.1 상세 명세와 "본문 작성 가이드"를 추가 — 시드 데이터가 실제로 따르던 패턴
+  (정의 → 핵심특징/직관/구조 → 비교/예시 → 왜 이런가/한계)을 권장 템플릿으로 명문화.
+  **스키마로 강제하지 않는다** — 실사용 후 특정 섹션이 검색·퀴즈 생성에 유용하다고 확인되면
+  그때 필드로 승격 검토.
 
 ### 2026-08-11 — 기획 · 설계 · Phase 1 구현
 
